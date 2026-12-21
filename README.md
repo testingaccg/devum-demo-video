@@ -2,6 +2,10 @@
 
 Programmatic 1920×1080 @ 30 fps product launch video for **Custom Widgets in Devum**, built with a deterministic HTML/CSS + **Three.js** WebGL scene engine, **GSAP**/**HyperFrames**-ready structure, AI voiceover (`edge-tts`), and a procedurally synthesized 124 BPM soundtrack (`numpy` + `ffmpeg`).
 
+## Full Documentation
+
+See **[DOCUMENTATION.md](./DOCUMENTATION.md)** for the complete breakdown of packages, design skills (`design-taste-frontend` / `hallmark`), design tokens, positioning concepts, full production pipeline, exact narration script & timings, audio cues, iteration history, and instructions for swapping in real Devum screen recordings.
+
 ## What's Inside
 
 ```text
