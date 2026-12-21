@@ -32,12 +32,19 @@ Everything used to conceptualize, design, voice, score, render, and verify the *
 |---|---|
 | `devum-widget@1.0.2` (npm) | Inspected solely to ensure the **non-jargon capabilities** shown in Scene 7 accurately reflect real Devum capabilities (live data, search/filter/paging, page events, themes, languages, time zones, permissions, file uploads, dialogs, toasts). **Not referenced or pitched** in the final video. |
 
-### Other Ecosystem Tools Evaluated
-| Tool | Status | Why Used / Deferred |
-|---|---|---|
-| **Remotion** (`4.0.551`) | Available on npm | Great React-based option; deferred because HTML/CSS + Three.js + Playwright/FFmpeg matched HyperFrames' zero-license-constraint workflow and rendered faster with direct DOM control |
-| **Motion** (`15.0.3`) | Available on npm | Physics animation library; custom exponential/cubic easing in `index.html` achieved identical deterministic frame-by-frame control without extra bundle overhead |
-| **Blender** | Not installed locally | Deferred — Three.js WebGL rendered all needed 3D daylight sculptures cleanly inside Chrome without slow Cycles CPU renders |
+### Other Ecosystem Tools & Skills Mentioned / Evaluated
+| Tool / Skill | Type | Status | Notes |
+|---|---|---|---|
+| **HyperFrames** (`hyperframes@0.10.58`) | Video framework (HTML/CSS/GSAP) | Installed in `package.json` | Open-source (Apache 2.0) code-to-video framework matching the deterministic HTML + headless Chrome + FFmpeg architecture |
+| **GSAP** (`gsap@3.15.1`) | Animation library | Installed in `package.json` | Installed alongside HyperFrames |
+| **3D Web** (`three@0.188.0` / WebGL) | 3D engine | Installed & used | Drives the real-time 3D isometric module grid and closing cube inside `index.html` |
+| **Taste Skill** (`design-taste-frontend` v2.5.1) | Agent design skill | Installed locally & applied | Anti-slop palette, typography, and layout principles |
+| **Hallmark** (`nutlope/hallmark` v2.0.0) | Agent design skill | Installed globally & applied | Tokenized CSS, zero eyebrows/decorative dots, GPU-only `transform`/`opacity` animations |
+| **Remotion** (`remotion@4.0.551`) | React video framework | Available on npm — not used | Deferred because HTML/CSS + Three.js + Playwright/FFmpeg matched HyperFrames' zero-license-constraint workflow and rendered faster with direct DOM control |
+| **Motion** (`motion@15.0.3` / Framer Motion) | Animation library | Available on npm — not used | Custom exponential/cubic easing in `index.html` achieved identical deterministic frame-by-frame control without extra bundle overhead |
+| **Blender** | 3D modeling & Cycles rendering | Not installed locally — not used | Deferred — Three.js WebGL rendered all needed 3D daylight sculptures cleanly inside Chrome without slow Cycles CPU renders |
+| **Open Design** (`open-design`) | Open-source design ecosystem | Not installed locally — not used | Mentioned during planning alongside Taste Skill and Hallmark; covered instead by `design-taste-frontend` + `hallmark` |
+| **`devum-widget`** (`@1.0.2` on npm) | Devum widget SDK package | Inspected only — not pitched | Used solely to ground Scene 7's plain-language capabilities |
 
 ---
 
