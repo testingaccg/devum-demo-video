@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>Custom Widgets in Devum</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230048e8'/></svg>" />
+<style>
+  /* Swiss Daylight Studio Hype | zero jargon, zero violet, zero npm/ShadowDOM mentions */
+  :root {
+    --bg: #f4f2ec;
+    --card: #ffffff;
+    --panel: #eceae3;
+    --code: #f8f7f3;
+    --ink: #0d1016;
+    --muted: #4b5260;
+    --dim: #737b8c;
+    --line: rgba(13, 16, 22, 0.11);
+    --line-hi: rgba(0, 72, 232, 0.34);
+    --cobalt: #0048e8;
+    --cobalt-tint: rgba(0, 72, 232, 0.08);
+    --emerald: #047857;
+    --emerald-tint: rgba(4, 120, 87, 0.09);
+    --emerald-line: rgba(4, 120, 87, 0.34);
+    --amber: #c2410c;
+    --strike: #dc2626;
+    --shadow: 0 28px 72px rgba(13, 16, 22, 0.10), 0 4px 16px rgba(13, 16, 22, 0.04);
+    --sans: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(1200px 760px at 78% 22%, rgba(255,255,255,0.88), rgba(244,242,236,0) 68%),
+      radial-gradient(960px 640px at 14% 88%, rgba(0,72,232,0.05), rgba(244,242,236,0) 64%),
+      var(--bg);
+  }
+  #grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(13,16,22,0.036) 1px, transparent 1px), linear-gradient(90deg, rgba(13,16,22,0.036) 1px, transparent 1px);
+    background-size: 96px 96px; opacity: 0.72;
+  }
+  #beat-glow {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle at 75% 40%, rgba(0,72,232,0.09), transparent 58%);
+    opacity: 0;
+  }
+  #gl-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 2; }
+
+  #progress-track { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: rgba(13,16,22,0.06); z-index: 80; }
+  #progress-fill { height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: var(--cobalt); }
+
+  #topbar { position: absolute; top: 34px; left: 72px; right: 72px; height: 40px; display: flex; align-items: center; justify-content: space-between; z-index: 70; pointer-events: none; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; }
+  .bcube { width: 28px; height: 28px; border-radius: 7px; background: var(--cobalt); display: grid; place-items: center; color: #fff; }
+  .bdiv { width: 1px; height: 16px; background: rgba(13,16,22,0.2); }
+  #chapter-label { font-size: 13.5px; font-weight: 600; color: var(--muted); padding: 7px 15px; border-radius: 999px; background: rgba(255,255,255,0.82); border: 1px solid var(--line); }
+
+  #caption-wrap { position: absolute; bottom: 36px; left: 0; right: 0; display: flex; justify-content: center; z-index: 75; pointer-events: none; }
+  #caption-pill { max-width: 1240px; padding: 13px 26px; border-radius: 12px; background: rgba(13,16,22,0.92); color: #faf9f6; font-size: 20px; font-weight: 550; text-align: center; box-shadow: 0 14px 36px rgba(13,16,22,0.22); opacity: 0; }
+
+  .scene { position: absolute; inset: 0; padding: 102px 72px 112px; display: flex; align-items: center; justify-content: center; z-index: 20; opacity: 0; pointer-events: none; }
+  .mono { font-family: var(--mono); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 14.5px; font-weight: 650; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .btn-cb { background: var(--cobalt); border-color: var(--cobalt); color: #fff; box-shadow: 0 8px 22px rgba(0,72,232,0.24); }
+  .btn-em { background: var(--emerald); border-color: var(--emerald); color: #fff; box-shadow: 0 8px 22px rgba(4,120,87,0.24); }
+  .tag { padding: 6px 13px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted); }
+  .tag.em { background: var(--emerald-tint); border-color: var(--emerald-line); color: var(--emerald); }
+  .tag.cb { background: var(--cobalt-tint); border-color: var(--line-hi); color: var(--cobalt); }
+  .pill { padding: 11px 20px; border-radius: 11px; font-size: 15.5px; font-weight: 650; background: var(--card); border: 1px solid var(--line); }
+  .pill.em { background: var(--emerald-tint); border-color: var(--emerald-line); color: var(--emerald); }
+  .pill.cb { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+
+  /* S1: Hook */
+  #s1 { justify-content: flex-start; padding-left: 112px; }
+  #s1-wrap { max-width: 820px; display: flex; flex-direction: column; gap: 24px; }
+  #s1-h1 { font-size: 108px; font-weight: 820; line-height: 0.96; letter-spacing: -0.046em; }
+  #s1-sub { font-size: 28px; color: var(--muted); line-height: 1.4; max-width: 680px; }
+
+  /* S2: Like Claude Artifacts + Strike Wireframes */
+  #s2-wrap { width: 1580px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+  .strike-row { display: flex; gap: 28px; font-size: 28px; font-weight: 650; color: var(--dim); }
+  .strike-item { position: relative; padding: 0 4px; }
+  .strike-line { position: absolute; left: 0; right: 0; top: 52%; height: 3.5px; background: var(--strike); transform-origin: left; transform: scaleX(0); }
+  #s2-h2 { font-size: 76px; font-weight: 800; letter-spacing: -0.04em; text-align: center; line-height: 1.03; }
+  #s2-cmp { width: 100%; display: grid; grid-template-columns: 1fr 100px 1fr; align-items: stretch; gap: 16px; }
+  .cmp-card { padding: 36px 40px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
+  .cmp-card.win { border: 2px solid var(--emerald); background: #f6fcf9; }
+  .cmp-row { padding: 14px 18px; border-radius: 12px; background: var(--bg); font-size: 18.5px; font-weight: 560; color: var(--muted); }
+  .cmp-card.win .cmp-row { background: var(--card); color: var(--ink); border: 1px solid var(--emerald-line); }
+
+  /* S3: Rapid Montage — Build Anything */
+  #s3-wrap { width: 1640px; display: flex; flex-direction: column; gap: 32px; }
+  #s3-h2 { font-size: 62px; font-weight: 800; letter-spacing: -0.038em; }
+  .m-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .m-card { padding: 28px 32px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 18px; height: 268px; }
+  .m-title { font-size: 24px; font-weight: 740; letter-spacing: -0.02em; }
+  .mini-bars { display: flex; align-items: flex-end; gap: 14px; flex: 1; padding-top: 8px; }
+  .mb { flex: 1; border-radius: 8px 8px 4px 4px; background: var(--cobalt); transform-origin: bottom; }
+  .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+  .kcol { padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .kcard { height: 34px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); padding: 0 10px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .form-steps { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+  .fstep { display: flex; align-items: center; gap: 14px; font-size: 16.5px; font-weight: 600; }
+  .fdot { width: 28px; height: 28px; border-radius: 50%; background: var(--cobalt); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; align-items: center; }
+  .calc-box { padding: 18px 20px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+  .calc-num { font-family: var(--mono); font-size: 36px; font-weight: 780; color: var(--cobalt); margin-top: 4px; }
+
+  /* S4, S5, S6: App Shells (Clip-Ready Frames) */
+  .shell { width: 1700px; height: 790px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .shell-bar { height: 62px; padding: 0 28px; background: #faf9f6; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+  .crumb { display: flex; align-items: center; gap: 12px; font-size: 15.5px; color: var(--muted); }
+  .crumb strong { color: var(--ink); font-weight: 680; }
+  .s4-stage { position: relative; width: 1700px; height: 790px; }
+  .s4-layer { position: absolute; inset: 0; }
+  .reg-body { flex: 1; padding: 34px 40px; background: #fcfbf8; display: flex; flex-direction: column; gap: 22px; }
+  .reg-row { display: grid; grid-template-columns: 1.5fr 2.2fr 150px 140px; align-items: center; padding: 20px 26px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .reg-row.h { background: #f5f3ee; font-size: 13.5px; color: var(--muted); font-weight: 650; padding: 14px 26px; }
+  .split { flex: 1; display: grid; grid-template-columns: 640px 1fr; overflow: hidden; }
+  .split-l { padding: 30px 34px; border-right: 1px solid var(--line); background: #fcfbf8; display: flex; flex-direction: column; gap: 20px; }
+  .split-r { padding: 30px 36px; background: linear-gradient(rgba(13,16,22,0.03) 1px,transparent 1px) 0 0/32px 32px, #f5f4ef; display: flex; flex-direction: column; gap: 18px; }
+  .f-lbl { font-size: 14px; font-weight: 650; }
+  .f-inp { padding: 14px 18px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--cobalt); font-size: 19px; font-weight: 600; min-height: 56px; display: flex; align-items: center; }
+  .f-area { padding: 16px 18px; border-radius: 12px; background: var(--card); border: 1.5px solid rgba(13,16,22,0.2); font-size: 17px; line-height: 1.5; min-height: 164px; }
+  .caret { display: inline-block; width: 2px; height: 1.05em; background: var(--cobalt); vertical-align: -2px; margin-left: 2px; }
+  .empty-pg { flex: 1; border-radius: 18px; border: 2px dashed rgba(13,16,22,0.16); background: rgba(255,255,255,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+
+  /* S5: Any LLM */
+  .llm-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); }
+  .llm-tab { padding: 7px 16px; border-radius: 8px; font-size: 14px; font-weight: 650; color: var(--muted); }
+  .llm-tab.on { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(13,16,22,0.08); }
+  .dec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .dec-card { padding: 22px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+  .dec-card.on { border-color: var(--emerald); background: #f6fcf9; }
+  .dec-opt { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; color: var(--muted); display: flex; justify-content: space-between; }
+  .dec-opt.on { background: var(--emerald); border-color: var(--emerald); color: #fff; font-weight: 700; }
+
+  /* S6: Playground */
+  .code-ed { flex: 1; padding: 20px 22px; border-radius: 14px; background: var(--code); border: 1px solid rgba(13,16,22,0.16); font-family: var(--mono); font-size: 14.5px; line-height: 1.65; overflow: hidden; }
+  .ck { color: var(--cobalt); font-weight: 600; } .cs { color: var(--emerald); }
+  .bar-row { display: grid; grid-template-columns: 126px 1fr 112px; gap: 18px; align-items: center; padding: 15px 18px; border-radius: 13px; background: var(--bg); border: 1.5px solid var(--line); }
+  .bar-row.on { background: #eef6ff; border-color: var(--cobalt); }
+  .bar-track { height: 22px; border-radius: 7px; background: rgba(13,16,22,0.07); overflow: hidden; }
+  .bar-fill { height: 100%; width: 100%; border-radius: 7px; transform-origin: left center; transform: scaleX(0); }
+
+  /* S7: Real App Power (Plain Human Language — Zero Jargon) */
+  #s7-wrap { width: 1620px; display: flex; flex-direction: column; gap: 38px; }
+  #s7-h2 { font-size: 64px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.04; }
+  .cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cap-card { padding: 30px 30px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+  .cap-num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--cobalt); }
+  .cap-title { font-size: 24px; font-weight: 740; letter-spacing: -0.02em; }
+  .cap-desc { font-size: 16.5px; color: var(--muted); line-height: 1.45; }
+
+  /* S8: Close */
+  #s8 { justify-content: flex-start; padding-left: 120px; }
+  #s8-wrap { max-width: 820px; display: flex; flex-direction: column; gap: 26px; }
+  #s8-h1 { font-size: 102px; font-weight: 840; line-height: 0.97; letter-spacing: -0.048em; }
+  #s8-sub { font-size: 32px; color: var(--muted); font-weight: 500; }
+
+  .cursor { position: absolute; width: 28px; height: 28px; z-index: 60; pointer-events: none; opacity: 0; filter: drop-shadow(0 6px 10px rgba(13,16,22,0.28)); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="beat-glow"></div>
+  <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="topbar">
+    <div class="brand"><div class="bcube"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div><span>Devum</span><span class="bdiv"></span><span style="color:var(--muted);font-weight:500;">Custom Widgets</span></div>
+    <div id="chapter-label">01 / No Ceiling</div>
+  </div>
+
+  <!-- SCENE 1: NO CEILING -->
+  <section id="s1" class="scene">
+    <div id="s1-wrap">
+      <div class="pill em" style="align-self:flex-start;" id="s1-pill">Low-code speed. Zero limits.</div>
+      <h1 id="s1-h1">5 minutes.<br>No ceiling.</h1>
+      <p id="s1-sub">Devum already builds pages fast with drag and drop. Now you can build literally anything beyond the built-in controls.</p>
+      <div style="display:flex;gap:12px;" id="s1-pills">
+        <span class="pill cb">Like Claude Artifacts</span>
+        <span class="pill">Any LLM</span>
+        <span class="pill">Live in Devum</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: LIKE CLAUDE ARTIFACTS -->
+  <section id="s2" class="scene">
+    <div id="s2-wrap">
+      <div class="strike-row">
+        <span class="strike-item">Wireframes<i class="strike-line" id="st-1"></i></span>
+        <span class="strike-item">Weeks of developer waiting<i class="strike-line" id="st-2"></i></span>
+      </div>
+      <h2 id="s2-h2">Like Claude Artifacts.<br>Built inside your real app.</h2>
+      <div id="s2-cmp">
+        <div class="cmp-card" id="cmp-l">
+          <div style="font-size:28px;font-weight:740;color:var(--muted);">Chat Artifacts</div>
+          <div class="cmp-row">Stuck inside a chat window</div>
+          <div class="cmp-row">Mock data only</div>
+          <div class="cmp-row">Still needs rebuilding for production</div>
+        </div>
+        <div style="display:grid;place-items:center;font-size:44px;color:var(--emerald);font-weight:700;" id="cmp-arr">→</div>
+        <div class="cmp-card win" id="cmp-r">
+          <div style="font-size:28px;font-weight:760;color:var(--emerald);">Devum Custom Widgets</div>
+          <div class="cmp-row">Live preview right inside Devum</div>
+          <div class="cmp-row">Connected to your real data &amp; page</div>
+          <div class="cmp-row">Save once — use anywhere</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: BUILD ANYTHING MONTAGE -->
+  <section id="s3" class="scene">
+    <div id="s3-wrap">
+      <h2 id="s3-h2">If you can describe it, you can build it.</h2>
+      <div class="m-grid">
+        <div class="m-card" id="mc-0">
+          <div class="m-title">Interactive charts &amp; visualizations</div>
+          <div class="mini-bars">
+            <div class="mb" style="height:46%;background:var(--panel);"></div>
+            <div class="mb" style="height:72%;background:var(--cobalt);"></div>
+            <div class="mb" style="height:58%;background:var(--panel);"></div>
+            <div class="mb" style="height:96%;background:var(--emerald);"></div>
+            <div class="mb" style="height:68%;background:var(--cobalt);"></div>
+            <div class="mb" style="height:82%;background:var(--panel);"></div>
+          </div>
+        </div>
+        <div class="m-card" id="mc-1">
+          <div class="m-title">Complex form flows</div>
+          <div class="form-steps">
+            <div class="fstep"><span class="fdot">1</span><span>Request details &amp; attachments</span></div>
+            <div class="fstep"><span class="fdot" style="background:var(--emerald);">2</span><span>Conditional rules &amp; validations</span></div>
+            <div class="fstep"><span class="fdot" style="background:var(--ink);">3</span><span>Multi-step approval routing</span></div>
+          </div>
+        </div>
+        <div class="m-card" id="mc-2">
+          <div class="m-title">Kanban &amp; approval boards</div>
+          <div class="kanban">
+            <div class="kcol"><div class="kcard">Draft · #104</div><div class="kcard">Review · #109</div></div>
+            <div class="kcol"><div class="kcard" style="border-color:var(--cobalt);color:var(--cobalt);">In Progress</div><div class="kcard">QA Check</div></div>
+            <div class="kcol"><div class="kcard" style="border-color:var(--emerald);color:var(--emerald);">Approved ✓</div></div>
+          </div>
+        </div>
+        <div class="m-card" id="mc-3">
+          <div class="m-title">Live calculators &amp; timelines</div>
+          <div class="calc-row">
+            <div class="calc-box"><div style="font-size:13.5px;color:var(--muted);font-weight:600;">Monthly Output</div><div class="calc-num">$174,150</div></div>
+            <div class="calc-box"><div style="font-size:13.5px;color:var(--muted);font-weight:600;">Cycle Time</div><div class="calc-num" style="color:var(--emerald);">5 min</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: REGISTRY -> ADD NEW -> SETUP & COPY PROMPT (CLIP SLOT) -->
+  <section id="s4" class="scene">
+    <div class="s4-stage">
+      <div class="shell s4-layer" id="s4-list">
+        <div class="shell-bar"><div class="crumb"><span>App Studio</span><span>/</span><strong>External Control Registry</strong></div><span class="tag">3 controls</span></div>
+        <div class="reg-body">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+            <div><div style="font-size:32px;font-weight:780;">External Control Registry</div><div style="color:var(--muted);margin-top:6px;">Manage all custom controls across your Devum apps.</div></div>
+            <div class="btn btn-cb" id="s4-add" style="padding:13px 26px;font-size:16px;">+ Add New</div>
+          </div>
+          <div style="flex:1;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden;">
+            <div class="reg-row h"><span>Widget</span><span>Purpose</span><span>Mode</span><span>Status</span></div>
+            <div class="reg-row"><strong>Shift Summary</strong><span style="color:var(--muted);">Daily output KPIs</span><span class="tag cb" style="justify-self:start;">Single</span><span class="tag em" style="justify-self:start;">Published</span></div>
+            <div class="reg-row"><strong>Asset Timeline</strong><span style="color:var(--muted);">Maintenance event strip</span><span class="tag cb" style="justify-self:start;">List</span><span class="tag em" style="justify-self:start;">Published</span></div>
+            <div class="reg-row"><strong>Approval Queue</strong><span style="color:var(--muted);">Fast approve / reject list</span><span class="tag cb" style="justify-self:start;">List</span><span class="tag" style="justify-self:start;">Draft</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shell s4-layer" id="s4-form" style="opacity:0;">
+        <div class="shell-bar"><div class="crumb"><span>External Control Registry</span><span>/</span><strong>Widget Builder</strong></div><span class="btn">Save</span></div>
+        <div class="split">
+          <div class="split-l">
+            <div style="display:flex;flex-direction:column;gap:8px;"><div class="f-lbl">Name</div><div class="f-inp" id="s4-name"></div></div>
+            <div style="display:flex;flex-direction:column;gap:8px;"><div class="f-lbl">Requirements</div><div class="f-area" id="s4-req"></div></div>
+            <div style="padding:20px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px;">
+              <div style="font-size:14.5px;color:var(--muted);">Ready-made prompt tailored to your widget requirements.</div>
+              <div style="display:flex;"><div class="btn btn-cb" id="s4-copy"><span id="s4-copy-t">Copy Prompt</span></div></div>
+            </div>
+          </div>
+          <div class="split-r">
+            <div style="display:flex;justify-content:space-between;"><span style="font-size:18px;font-weight:700;">Playground / Preview</span><span class="tag">Waiting for script</span></div>
+            <div class="empty-pg"><div style="font-size:22px;font-weight:700;">Instant Artifact Preview</div><div style="color:var(--muted);max-width:420px;">Paste your generated script to preview and test it live right here.</div></div>
+          </div>
+        </div>
+      </div>
+      <svg class="cursor" id="s4-cur" viewBox="0 0 24 24" fill="#0d1016" stroke="#fff" stroke-width="1.5"><path d="M4 3l16 8-7 2-3 7L4 3z"></path></svg>
+    </div>
+  </section>
+
+  <!-- SCENE 5: ANY LLM + 3 SMART DECISIONS -->
+  <section id="s5" class="scene">
+    <div class="shell" id="s5-shell" style="width:1580px;height:780px;">
+      <div class="shell-bar">
+        <div class="crumb"><strong>Any Web LLM</strong><span>No lock-in — use your favorite chat</span></div>
+        <div class="llm-tabs">
+          <div class="llm-tab on" id="lt-0">ChatGPT</div>
+          <div class="llm-tab" id="lt-1">Claude</div>
+          <div class="llm-tab" id="lt-2">Gemini</div>
+        </div>
+      </div>
+      <div style="flex:1;padding:34px 72px;display:flex;flex-direction:column;gap:22px;background:#fcfbf8;">
+        <div style="align-self:flex-end;max-width:780px;padding:16px 22px;border-radius:16px 16px 4px 16px;background:var(--ink);color:#fff;font-size:17px;">Build <strong>Orders by Status</strong> — interactive order bars that filter the table on click.</div>
+        <div style="font-size:16px;color:var(--muted);font-weight:600;">Before generating, confirm 3 quick decisions:</div>
+        <div class="dec-grid">
+          <div class="dec-card" id="dc-0"><div class="mono" style="font-size:13px;color:var(--cobalt);font-weight:700;">01</div><div style="font-size:19px;font-weight:700;">Group bars by field?</div><div class="dec-opt on" id="do-0"><span>status</span><span>✓</span></div><div class="dec-opt"><span>region</span></div></div>
+          <div class="dec-card" id="dc-1"><div class="mono" style="font-size:13px;color:var(--cobalt);font-weight:700;">02</div><div style="font-size:19px;font-weight:700;">On bar click?</div><div class="dec-opt on" id="do-1"><span>Filter orders table</span><span>✓</span></div><div class="dec-opt"><span>Open drawer</span></div></div>
+          <div class="dec-card" id="dc-2"><div class="mono" style="font-size:13px;color:var(--cobalt);font-weight:700;">03</div><div style="font-size:19px;font-weight:700;">Currency format?</div><div class="dec-opt on" id="do-2"><span>Yes, USD ($)</span><span>✓</span></div><div class="dec-opt"><span>Plain numbers</span></div></div>
+        </div>
+        <div id="s5-file" style="margin-top:auto;padding:22px 28px;border-radius:16px;background:var(--emerald-tint);border:1.5px solid var(--emerald-line);display:flex;align-items:center;justify-content:space-between;">
+          <div><div class="mono" style="font-size:22px;font-weight:700;">orders-by-status.js</div><div style="color:var(--muted);font-size:14.5px;margin-top:3px;">Ready to paste straight back into Devum</div></div>
+          <span class="tag em">Ready to paste</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: LIVE PLAYGROUND & SAVE (CLIP SLOT) -->
+  <section id="s6" class="scene">
+    <div class="shell" id="s6-shell">
+      <div class="shell-bar"><div class="crumb"><span>External Control Registry</span><span>/</span><strong>Orders by Status</strong></div><div class="btn btn-cb" id="s6-save">Save</div></div>
+      <div class="split">
+        <div class="split-l">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span class="f-lbl">Pasted Script</span><span class="tag">orders-by-status.js</span></div>
+          <div class="code-ed" id="s6-code"></div>
+          <div style="padding:13px 16px;border-radius:12px;background:var(--emerald-tint);border:1px solid var(--emerald-line);color:var(--emerald);font-weight:650;display:flex;justify-content:space-between;" id="s6-val"><span>Validated — ready to save</span><span class="mono">0 errors</span></div>
+        </div>
+        <div class="split-r">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:18px;font-weight:700;">Live Playground</span><span class="tag em">Interactive Preview</span></div>
+          <div style="flex:1;padding:30px 32px;border-radius:18px;background:var(--card);border:1.5px solid var(--line-hi);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:20px;" id="s6-wp">
+            <div style="font-size:28px;font-weight:780;">Orders by Status</div>
+            <div style="display:flex;flex-direction:column;gap:15px;">
+              <div class="bar-row" id="b0"><span style="font-size:17px;font-weight:650;">Delivered</span><div class="bar-track"><div class="bar-fill" style="background:var(--emerald);"></div></div><span class="mono" style="font-size:17px;font-weight:700;text-align:right;">$74,900</span></div>
+              <div class="bar-row" id="b1"><span style="font-size:17px;font-weight:650;">Approved</span><div class="bar-track"><div class="bar-fill" style="background:var(--cobalt);"></div></div><span class="mono" style="font-size:17px;font-weight:700;text-align:right;">$48,200</span></div>
+              <div class="bar-row" id="b2"><span style="font-size:17px;font-weight:650;">In Transit</span><div class="bar-track"><div class="bar-fill" style="background:#0284c7;"></div></div><span class="mono" style="font-size:17px;font-weight:700;text-align:right;">$31,650</span></div>
+              <div class="bar-row" id="b3"><span style="font-size:17px;font-weight:650;">Pending</span><div class="bar-track"><div class="bar-fill" style="background:var(--amber);"></div></div><span class="mono" style="font-size:17px;font-weight:700;text-align:right;">$19,400</span></div>
+            </div>
+            <div id="s6-log" style="margin-top:auto;padding:14px 18px;border-radius:12px;background:var(--emerald-tint);border:1px solid var(--emerald-line);font-family:var(--mono);font-size:14px;color:var(--emerald);display:flex;justify-content:space-between;"><span>Live click: <strong>Delivered</strong> (14 orders)</span><span>48 total</span></div>
+          </div>
+        </div>
+      </div>
+      <svg class="cursor" id="s6-cur" viewBox="0 0 24 24" fill="#0d1016" stroke="#fff" stroke-width="1.5"><path d="M4 3l16 8-7 2-3 7L4 3z"></path></svg>
+    </div>
+  </section>
+
+  <!-- SCENE 7: REAL APP POWER (ZERO JARGON) -->
+  <section id="s7" class="scene">
+    <div id="s7-wrap">
+      <h2 id="s7-h2">Not a toy. Built for real apps.</h2>
+      <div class="cap-grid">
+        <div class="cap-card" id="cc-0"><div class="cap-num">01</div><div class="cap-title">Real Live Data</div><div class="cap-desc">Read, write, search, filter, sort, and page directly on your real records.</div></div>
+        <div class="cap-card" id="cc-1"><div class="cap-num">02</div><div class="cap-title">Connects to Your Page</div><div class="cap-desc">Clicking a custom widget updates tables, forms, and filters right beside it.</div></div>
+        <div class="cap-card" id="cc-2"><div class="cap-num">03</div><div class="cap-title">Themes &amp; Languages</div><div class="cap-desc">Matches your app's colors, translations, and time zones automatically.</div></div>
+        <div class="cap-card" id="cc-3"><div class="cap-num">04</div><div class="cap-title">Enterprise Permissions</div><div class="cap-desc">Respects user roles and access rules out of the box.</div></div>
+        <div class="cap-card" id="cc-4"><div class="cap-num">05</div><div class="cap-title">Files, Dialogs &amp; Alerts</div><div class="cap-desc">Upload files, confirm actions, and trigger toast notifications natively.</div></div>
+        <div class="cap-card" id="cc-5" style="border-color:var(--emerald-line);background:#f6fcf9;"><div class="cap-num" style="color:var(--emerald);">06</div><div class="cap-title">Use Anywhere</div><div class="cap-desc">Save once in the registry and reuse across any Devum page like a native control.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 8: CLOSE -->
+  <section id="s8" class="scene">
+    <div id="s8-wrap">
+      <h1 id="s8-h1">Low-code speed.<br>No ceiling.</h1>
+      <div id="s8-sub">Build anything in Devum.</div>
+      <div style="display:flex;gap:12px;" id="s8-pills">
+        <span class="pill cb">5 Minutes</span>
+        <span class="pill">Any LLM</span>
+        <span class="pill em">Zero Wireframe</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="caption-wrap"><div id="caption-pill"></div></div>
+</div>
+
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+
+window.TIMELINE = window.TIMELINE || { total_duration: 60, scenes: [
+  {id:'s1_hook',title:'01 / No Ceiling',start:0,end:8,captions:[]},
+  {id:'s2_artifacts',title:'02 / Like Artifacts',start:8,end:15,captions:[]},
+  {id:'s3_montage',title:'03 / Build Anything',start:15,end:23,captions:[]},
+  {id:'s4_registry',title:'04 / Registry & Prompt',start:23,end:31,captions:[]},
+  {id:'s5_llm',title:'05 / Any LLM',start:31,end:39,captions:[]},
+  {id:'s6_playground',title:'06 / Live Playground',start:39,end:47,captions:[]},
+  {id:'s7_enterprise',title:'07 / Real App Power',start:47,end:55,captions:[]},
+  {id:'s8_close',title:'08 / No Ceiling',start:55,end:60,captions:[]},
+]};
+
+document.getElementById('s6-code').innerHTML = `<pre style="margin:0;font-family:inherit;white-space:pre-wrap;">` + [
+  `<span class="ck">const</span> manifest = {`,
+  `  recordMode: <span class="cs">'list'</span>,`,
+  `  fields: [{ name: <span class="cs">'groupField'</span>, defaultField: <span class="cs">'status'</span> }],`,
+  `  eventsRaised: [<span class="cs">'group_selected'</span>],`,
+  `};`,
+  ``,
+  `<span class="ck">class</span> OrdersByStatus <span class="ck">extends</span> HTMLElement {`,
+  `  render(api, records) {`,
+  `    <span class="ck">const</span> totals = groupByStatus(records);`,
+  `    <span class="ck">return</span> drawBars(totals, api.events);`,
+  `  }`,
+  `}`,
+].join('\n') + `</pre>`;
+
+// ── Three.js Swiss Daylight 3D ──────────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl-canvas'), antialias: true, alpha: true });
+renderer.setSize(1920, 1080, false); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+
+const scene3d = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1920 / 1080, 0.1, 100);
+camera.position.set(0, 1.5, 11.2);
+scene3d.add(new THREE.HemisphereLight(0xffffff, 0xe8e4db, 1.15));
+const kl = new THREE.DirectionalLight(0xfffaf0, 1.65); kl.position.set(6, 10, 8); kl.castShadow = true; scene3d.add(kl);
+const rl = new THREE.DirectionalLight(0xdbeafe, 0.9); rl.position.set(-7, 4, -5); scene3d.add(rl);
+
+const mCer = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.04 });
+const mStn = new THREE.MeshStandardMaterial({ color: 0xe6e2d9, roughness: 0.52, metalness: 0.02 });
+const mCob = new THREE.MeshPhysicalMaterial({ color: 0x0048e8, roughness: 0.16, metalness: 0.12, clearcoat: 0.9 });
+
+const gGrid = new THREE.Group();
+const tGeo = new THREE.BoxGeometry(1.18, 0.24, 1.18);
+let gCenter = null;
+for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
+  const c = (x === 0 && z === 0);
+  const m = new THREE.Mesh(tGeo, c ? mCob : ((x + z) % 2 === 0 ? mCer : mStn));
+  m.position.set(x * 1.44, c ? 0.55 : 0, z * 1.44);
+  if (c) { m.scale.set(1, 3.3, 1); gCenter = m; }
+  gGrid.add(m);
+}
+gGrid.position.set(3.1, 1.05, -0.8); gGrid.rotation.set(0.50, -0.62, 0);
+scene3d.add(gGrid);
+
+const gClose = new THREE.Group();
+const cMesh = new THREE.Mesh(new THREE.BoxGeometry(2.15, 2.15, 2.15), mCob);
+const cWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.75, 2.75, 2.75)), new THREE.LineBasicMaterial({ color: 0x0d1016, transparent: true, opacity: 0.32 }));
+gClose.add(cMesh, cWire); gClose.position.set(3.15, 1.05, -0.8);
+scene3d.add(gClose);
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, t0, d) => clamp((t - t0) / Math.max(0.0001, d));
+const eoExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const eoCubic = x => 1 - Math.pow(1 - x, 3);
+const eioCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const typeText = (s, p) => s.slice(0, Math.floor(s.length * clamp(p)));
+const sceneOp = (t, s, e, f = 0.28) => (t < s - 0.04 || t > e + 0.04) ? 0 : Math.min(eoCubic(clamp((t - s) / f)), eoCubic(clamp((e - t) / f)));
+function reveal(el, p, y = 24, sc = 1) {
+  const e = eoExpo(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translate3d(0, ${lerp(y, 0, e).toFixed(2)}px, 0) scale(${lerp(sc, 1, e).toFixed(4)})`;
+}
+
+window.setTime = function(t) {
+  const TL = window.TIMELINE, S = TL.scenes;
+  document.getElementById('progress-fill').style.transform = `scaleX(${clamp(t / TL.total_duration).toFixed(5)})`;
+
+  const bp = (t * (124 / 60)) % 1;
+  document.getElementById('beat-glow').style.opacity = (Math.pow(1 - bp, 3) * (t >= S[1].start ? 0.65 : 0.25)).toFixed(3);
+
+  let active = 0;
+  for (let i = 0; i < S.length; i++) if (t >= S[i].start && t < S[i].end) active = i;
+  document.getElementById('chapter-label').textContent = S[active].title;
+
+  let capTxt = '', capA = 0;
+  for (const sc of S) for (const c of sc.captions) {
+    if (t >= c.start - 0.08 && t <= c.end + 0.14) {
+      capTxt = c.text;
+      capA = Math.min(clamp((t - (c.start - 0.06)) / 0.16), clamp(((c.end + 0.12) - t) / 0.16));
+    }
+  }
+  const cp = document.getElementById('caption-pill');
+  cp.textContent = capTxt; cp.style.opacity = capA.toFixed(3);
+  cp.style.transform = `translateY(${lerp(8, 0, eoCubic(capA)).toFixed(1)}px)`;
+
+  const ids = ['s1','s2','s3','s4','s5','s6','s7','s8'];
+  const ops = ids.map((id, i) => {
+    const el = document.getElementById(id);
+    const op = sceneOp(t, S[i].start, S[i].end, 0.28);
+    el.style.opacity = op.toFixed(4);
+    el.style.display = op > 0.002 ? 'flex' : 'none';
+    return op;
+  });
+
+  // 3D
+  gGrid.visible = ops[0] > 0.01;
+  if (gGrid.visible) {
+    const lt = t - S[0].start;
+    gGrid.rotation.y = -0.62 + lt * 0.20;
+    gGrid.position.y = 1.05 + Math.sin(lt * 1.2) * 0.10;
+    gCenter.position.y = lerp(0.05, 0.92, eoExpo(prog(lt, 0.35, 1.1)));
+    gGrid.scale.setScalar(lerp(0.75, 0.87, eoExpo(prog(lt, 0, 0.8))));
+  }
+  gClose.visible = ops[7] > 0.01;
+  if (gClose.visible) {
+    const lt = t - S[7].start;
+    gClose.scale.setScalar(lerp(0.55, 0.80, eoExpo(prog(lt, 0.05, 0.75))));
+    cMesh.rotation.set(lt * 0.50 + 0.4, lt * 0.72 + 0.5, 0);
+    cWire.rotation.set(-lt * 0.25 + 0.2, lt * 0.38 + 0.3, 0);
+  }
+  renderer.render(scene3d, camera);
+
+  // S1
+  if (ops[0] > 0.002) {
+    const lt = t - S[0].start;
+    reveal(document.getElementById('s1-pill'), prog(lt, 0.05, 0.55), 14);
+    reveal(document.getElementById('s1-h1'), prog(lt, 0.2, 0.7), 34, 0.95);
+    reveal(document.getElementById('s1-sub'), prog(lt, 0.55, 0.65), 20);
+    reveal(document.getElementById('s1-pills'), prog(lt, 0.95, 0.6), 14);
+  }
+  // S2
+  if (ops[1] > 0.002) {
+    const lt = t - S[1].start;
+    document.getElementById('st-1').style.transform = `scaleX(${eoExpo(prog(lt, 0.25, 0.42)).toFixed(3)})`;
+    document.getElementById('st-2').style.transform = `scaleX(${eoExpo(prog(lt, 0.75, 0.42)).toFixed(3)})`;
+    reveal(document.getElementById('s2-h2'), prog(lt, 0.95, 0.6), 24);
+    reveal(document.getElementById('cmp-l'), prog(lt, 1.3, 0.55), 18, 0.97);
+    reveal(document.getElementById('cmp-arr'), prog(lt, 1.6, 0.4), 0, 0.7);
+    reveal(document.getElementById('cmp-r'), prog(lt, 1.75, 0.6), 20, 0.96);
+  }
+  // S3
+  if (ops[2] > 0.002) {
+    const lt = t - S[2].start;
+    reveal(document.getElementById('s3-h2'), prog(lt, 0.05, 0.55), 20);
+    [0,1,2,3].forEach(i => reveal(document.getElementById(`mc-${i}`), prog(lt, 0.35 + i * 0.42, 0.55), 22, 0.96));
+    document.querySelectorAll('.mb').forEach((b, i) => {
+      b.style.transform = `scaleY(${eoExpo(prog(lt, 0.55 + i * 0.08, 0.75)).toFixed(3)})`;
+    });
+  }
+  // S4
+  if (ops[3] > 0.002) {
+    const lt = t - S[3].start, dur = S[3].duration, tSw = dur * 0.36;
+    document.getElementById('s4-list').style.opacity = (lt < tSw ? 1 : clamp(1 - (lt - tSw) / 0.25)).toFixed(3);
+    document.getElementById('s4-form').style.opacity = (lt < tSw ? 0 : clamp((lt - tSw) / 0.25)).toFixed(3);
+    const addClick = dur * 0.26;
+    document.getElementById('s4-add').classList.toggle('btn-em', lt >= addClick);
+    const flt = Math.max(0, lt - tSw);
+    const pNm = prog(flt, 0.2, 0.75), pRq = prog(flt, 1.0, 1.4);
+    document.getElementById('s4-name').innerHTML = typeText('Orders by Status', pNm) + (pNm > 0 && pNm < 1 ? '<span class="caret"></span>' : '');
+    document.getElementById('s4-req').innerHTML = typeText('Show order totals grouped by status as interactive bars. Clicking a status filters the orders table.', pRq) + (pRq > 0 && pRq < 1 ? '<span class="caret"></span>' : '');
+    const cClick = dur * 0.78, copied = lt >= cClick;
+    document.getElementById('s4-copy').classList.toggle('btn-em', copied);
+    document.getElementById('s4-copy').classList.toggle('btn-cb', !copied);
+    document.getElementById('s4-copy-t').textContent = copied ? 'Prompt copied!' : 'Copy Prompt';
+    const cur = document.getElementById('s4-cur'); cur.style.opacity = '1';
+    if (lt < tSw) {
+      const p = eioCubic(prog(lt, 0.1, addClick - 0.1));
+      cur.style.transform = `translate3d(${lerp(960,1590,p).toFixed(1)}px,${lerp(420,134,p).toFixed(1)}px,0)`;
+    } else {
+      const p = eioCubic(prog(lt, tSw + 1.2, cClick - tSw - 1.2));
+      cur.style.transform = `translate3d(${lerp(720,140,p).toFixed(1)}px,${lerp(480,555,p).toFixed(1)}px,0)`;
+    }
+  }
+  // S5
+  if (ops[4] > 0.002) {
+    const lt = t - S[4].start, dur = S[4].duration;
+    reveal(document.getElementById('s5-shell'), prog(lt, 0, 0.5), 20, 0.98);
+    const tab = Math.floor(lt / 1.7) % 3;
+    [0,1,2].forEach(i => document.getElementById(`lt-${i}`).classList.toggle('on', i === tab));
+    [0.38, 0.52, 0.66].forEach((f, i) => {
+      const c = document.getElementById(`dc-${i}`);
+      reveal(c, prog(lt, 0.5 + i * 0.18, 0.45), 16);
+      const on = lt >= dur * f;
+      c.classList.toggle('on', on); document.getElementById(`do-${i}`).classList.toggle('on', on);
+    });
+    reveal(document.getElementById('s5-file'), prog(lt, dur * 0.72, 0.55), 18, 0.96);
+  }
+  // S6
+  if (ops[5] > 0.002) {
+    const lt = t - S[5].start, dur = S[5].duration;
+    reveal(document.getElementById('s6-shell'), prog(lt, 0, 0.5), 20, 0.98);
+    reveal(document.getElementById('s6-wp'), prog(lt, 0.55, 0.5), 18, 0.97);
+    [1.0, 0.64, 0.42, 0.26].forEach((w, i) => {
+      document.querySelector(`#b${i} .bar-fill`).style.transform = `scaleX(${(w * eoExpo(prog(lt, 0.85 + i * 0.1, 0.75))).toFixed(4)})`;
+    });
+    const tC = dur * 0.58, tS = dur * 0.80;
+    document.getElementById('b0').classList.toggle('on', lt >= tC);
+    reveal(document.getElementById('s6-log'), prog(lt, tC + 0.05, 0.4), 10);
+    const sb = document.getElementById('s6-save');
+    sb.classList.toggle('btn-em', lt >= tS); sb.classList.toggle('btn-cb', lt < tS);
+    sb.textContent = lt >= tS ? 'Saved!' : 'Save';
+    const cur = document.getElementById('s6-cur'); cur.style.opacity = clamp(prog(lt, dur * 0.36, 0.2)).toFixed(3);
+    if (lt < tC + 0.3) {
+      const p = eioCubic(prog(lt, dur * 0.36, tC - dur * 0.36));
+      cur.style.transform = `translate3d(${lerp(1260,1020,p).toFixed(1)}px,${lerp(480,248,p).toFixed(1)}px,0)`;
+    } else {
+      const p = eioCubic(prog(lt, tC + 0.35, tS - tC - 0.35));
+      cur.style.transform = `translate3d(${lerp(1020,1620,p).toFixed(1)}px,${lerp(248,32,p).toFixed(1)}px,0)`;
+    }
+  }
+  // S7
+  if (ops[6] > 0.002) {
+    const lt = t - S[6].start;
+    reveal(document.getElementById('s7-h2'), prog(lt, 0.05, 0.55), 20);
+    [0,1,2,3,4,5].forEach(i => reveal(document.getElementById(`cc-${i}`), prog(lt, 0.25 + i * 0.16, 0.5), 18, 0.96));
+  }
+  // S8
+  if (ops[7] > 0.002) {
+    const lt = t - S[7].start;
+    reveal(document.getElementById('s8-h1'), prog(lt, 0.08, 0.65), 34, 0.94);
+    reveal(document.getElementById('s8-sub'), prog(lt, 0.45, 0.6), 18);
+    reveal(document.getElementById('s8-pills'), prog(lt, 0.8, 0.55), 14);
+  }
+};
+
+window.setTime(0);
+window.__SCENE_READY = true;
+</script>
+</body>
+</html>

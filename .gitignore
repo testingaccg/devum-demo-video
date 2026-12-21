@@ -1,0 +1,9 @@
+node_modules/
+previews/
+audio/*.mp3
+audio/*.wav
+out/*.mp4
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

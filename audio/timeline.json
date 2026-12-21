@@ -1,0 +1,184 @@
+{
+  "total_duration": 59.18,
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "title": "01 / No Ceiling",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s1_hook.mp3",
+      "start": 0.0,
+      "vo_start": 0.4,
+      "vo_end": 8.032,
+      "vo_duration": 7.632,
+      "end": 8.332,
+      "duration": 8.332,
+      "captions": [
+        {
+          "start": 0.4,
+          "end": 3.758,
+          "text": "Devum already builds pages fast with drag and drop."
+        },
+        {
+          "start": 3.758,
+          "end": 8.032,
+          "text": "Now there's no ceiling. Build anything beyond built-in controls \u2014 in 5 minutes."
+        }
+      ]
+    },
+    {
+      "id": "s2_artifacts",
+      "title": "02 / Like Artifacts",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s2_artifacts.mp3",
+      "start": 8.332,
+      "vo_start": 8.552,
+      "vo_end": 15.344,
+      "vo_duration": 6.792,
+      "end": 15.644,
+      "duration": 7.312,
+      "captions": [
+        {
+          "start": 8.552,
+          "end": 11.405,
+          "text": "Forget wireframes and weeks of developer waiting."
+        },
+        {
+          "start": 11.405,
+          "end": 15.344,
+          "text": "It works just like Claude Artifacts \u2014 right inside your real Devum app."
+        }
+      ]
+    },
+    {
+      "id": "s3_montage",
+      "title": "03 / Build Anything",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s3_montage.mp3",
+      "start": 15.644,
+      "vo_start": 15.844,
+      "vo_end": 23.764,
+      "vo_duration": 7.92,
+      "end": 24.064,
+      "duration": 8.42,
+      "captions": [
+        {
+          "start": 15.844,
+          "end": 19.646,
+          "text": "Interactive charts, visualizations, and complex form flows."
+        },
+        {
+          "start": 19.646,
+          "end": 23.764,
+          "text": "Kanban boards, approval queues, live calculators, and timelines."
+        }
+      ]
+    },
+    {
+      "id": "s4_registry",
+      "title": "04 / Registry & Prompt",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s4_registry.mp3",
+      "start": 24.064,
+      "vo_start": 24.284,
+      "vo_end": 30.164,
+      "vo_duration": 5.88,
+      "end": 30.444,
+      "duration": 6.38,
+      "captions": [
+        {
+          "start": 24.284,
+          "end": 26.871,
+          "text": "Open the External Control Registry and click Add New."
+        },
+        {
+          "start": 26.871,
+          "end": 30.164,
+          "text": "Enter a name, describe what you need, and hit Copy Prompt."
+        }
+      ]
+    },
+    {
+      "id": "s5_llm",
+      "title": "05 / Any LLM",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s5_llm.mp3",
+      "start": 30.444,
+      "vo_start": 30.664,
+      "vo_end": 37.624,
+      "vo_duration": 6.96,
+      "end": 37.924,
+      "duration": 7.48,
+      "captions": [
+        {
+          "start": 30.664,
+          "end": 34.005,
+          "text": "Paste it into ChatGPT, Claude, or Gemini \u2014 your choice."
+        },
+        {
+          "start": 34.005,
+          "end": 37.624,
+          "text": "Answer a few smart questions, and boom \u2014 your script is ready."
+        }
+      ]
+    },
+    {
+      "id": "s6_playground",
+      "title": "06 / Live Playground",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s6_playground.mp3",
+      "start": 37.924,
+      "vo_start": 38.144,
+      "vo_end": 44.504,
+      "vo_duration": 6.36,
+      "end": 44.804,
+      "duration": 6.88,
+      "captions": [
+        {
+          "start": 38.144,
+          "end": 41.706,
+          "text": "Paste it back and watch the live playground come alive instantly."
+        },
+        {
+          "start": 41.706,
+          "end": 44.504,
+          "text": "Click around, test it live, and hit Save."
+        }
+      ]
+    },
+    {
+      "id": "s7_enterprise",
+      "title": "07 / Real App Power",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s7_enterprise.mp3",
+      "start": 44.804,
+      "vo_start": 45.024,
+      "vo_end": 53.52,
+      "vo_duration": 8.496,
+      "end": 53.84,
+      "duration": 9.036,
+      "captions": [
+        {
+          "start": 45.024,
+          "end": 49.102,
+          "text": "Not a toy \u2014 live data with search, filtering, and paging."
+        },
+        {
+          "start": 49.102,
+          "end": 53.52,
+          "text": "Matches themes and languages, respects permissions, connects to your page."
+        }
+      ]
+    },
+    {
+      "id": "s8_close",
+      "title": "08 / No Ceiling",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-final\\audio\\s8_close.mp3",
+      "start": 53.84,
+      "vo_start": 54.1,
+      "vo_end": 57.58,
+      "vo_duration": 3.48,
+      "end": 59.18,
+      "duration": 5.34,
+      "captions": [
+        {
+          "start": 54.1,
+          "end": 57.58,
+          "text": "Low-code speed. No ceiling. Build anything in Devum."
+        }
+      ]
+    }
+  ]
+}
