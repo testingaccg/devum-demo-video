@@ -1,0 +1,183 @@
+{
+  "total_duration": 72.776,
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "title": "Hook",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s1_hook.mp3",
+      "start": 0.0,
+      "vo_start": 0.45,
+      "vo_end": 8.778,
+      "vo_duration": 8.328,
+      "end": 9.328,
+      "duration": 9.328,
+      "captions": [
+        {
+          "start": 0.45,
+          "end": 4.447,
+          "text": "Low-code platforms move fast \u2014 until you need a UI that doesn't exist yet."
+        },
+        {
+          "start": 4.447,
+          "end": 8.778,
+          "text": "Now, in Devum, you can drop in your own custom code."
+        }
+      ],
+      "words_count": 0
+    },
+    {
+      "id": "s2_intro",
+      "title": "Introducing devum-widget",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s2_intro.mp3",
+      "start": 9.328,
+      "vo_start": 9.628,
+      "vo_end": 19.66,
+      "vo_duration": 10.032,
+      "end": 20.16,
+      "duration": 10.832,
+      "captions": [
+        {
+          "start": 9.628,
+          "end": 14.243,
+          "text": "Meet devum-widget \u2014 an SDK, CLI, validator, and AI authoring kit"
+        },
+        {
+          "start": 14.243,
+          "end": 19.66,
+          "text": "that turns any Web Component into a single, isolated bundle."
+        }
+      ],
+      "words_count": 0
+    },
+    {
+      "id": "s3_code",
+      "title": "Scaffold & Typed API",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s3_code.mp3",
+      "start": 20.16,
+      "vo_start": 20.44,
+      "vo_end": 32.176,
+      "vo_duration": 11.736,
+      "end": 32.656,
+      "duration": 12.496,
+      "captions": [
+        {
+          "start": 20.44,
+          "end": 23.726,
+          "text": "Scaffold in seconds with one command."
+        },
+        {
+          "start": 23.726,
+          "end": 28.89,
+          "text": "Build with a typed API for records, forms, paging, theming, and permissions \u2014"
+        },
+        {
+          "start": 28.89,
+          "end": 32.176,
+          "text": "all cleanly isolated inside Shadow DOM."
+        }
+      ],
+      "words_count": 0
+    },
+    {
+      "id": "s4_validate",
+      "title": "Validate & Test",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s4_validate.mp3",
+      "start": 32.656,
+      "vo_start": 32.936,
+      "vo_end": 42.368,
+      "vo_duration": 9.432,
+      "end": 42.868,
+      "duration": 10.212,
+      "captions": [
+        {
+          "start": 32.936,
+          "end": 38.407,
+          "text": "Bundle to a single script and validate every contract before it ever touches Devum \u2014"
+        },
+        {
+          "start": 38.407,
+          "end": 42.368,
+          "text": "plus unit test locally with the built-in mock API."
+        }
+      ],
+      "words_count": 0
+    },
+    {
+      "id": "s5_ai",
+      "title": "AI-Ready Authoring",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s5_ai.mp3",
+      "start": 42.868,
+      "vo_start": 43.148,
+      "vo_end": 51.716,
+      "vo_duration": 8.568,
+      "end": 52.216,
+      "duration": 9.348,
+      "captions": [
+        {
+          "start": 43.148,
+          "end": 45.89,
+          "text": "Don't want to start from scratch?"
+        },
+        {
+          "start": 45.89,
+          "end": 51.716,
+          "text": "Ship-ready AI docs and Devum's prompt generator write valid widgets on the first try."
+        }
+      ],
+      "words_count": 0
+    },
+    {
+      "id": "s6_studio",
+      "title": "App Studio Live Preview",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s6_studio.mp3",
+      "start": 52.216,
+      "vo_start": 52.516,
+      "vo_end": 64.084,
+      "vo_duration": 11.568,
+      "end": 64.634,
+      "duration": 12.418,
+      "captions": [
+        {
+          "start": 52.516,
+          "end": 55.755,
+          "text": "Upload or paste the bundle in App Studio."
+        },
+        {
+          "start": 55.755,
+          "end": 60.614,
+          "text": "Devum validates it automatically, renders a live preview, and drops it into Page Builder \u2014"
+        },
+        {
+          "start": 60.614,
+          "end": 64.084,
+          "text": "wired to live data and page events."
+        }
+      ],
+      "words_count": 0
+    },
+    {
+      "id": "s7_cta",
+      "title": "Outro CTA",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo\\audio\\s7_cta.mp3",
+      "start": 64.634,
+      "vo_start": 64.984,
+      "vo_end": 71.176,
+      "vo_duration": 6.192,
+      "end": 72.776,
+      "duration": 8.142,
+      "captions": [
+        {
+          "start": 64.984,
+          "end": 67.708,
+          "text": "Extend Devum without limits."
+        },
+        {
+          "start": 67.708,
+          "end": 71.176,
+          "text": "Get started today with npx devum-widget init."
+        }
+      ],
+      "words_count": 0
+    }
+  ]
+}

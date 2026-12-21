@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>devum-widget v2 — Swiss Studio Demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230048e8'/></svg>" />
+<style>
+  /* hallmark: swiss-light-studio v2 | tasteskill 2.5.1 | zero violet, zero eyebrows, transform+opacity only */
+  :root {
+    --bg-paper: #f4f2ec;
+    --bg-paper-deep: #ebe7de;
+    --bg-card: #ffffff;
+    --bg-panel: #f0eee8;
+    --bg-code: #f8f7f3;
+    --ink: #0d1016;
+    --ink-muted: #4b5260;
+    --ink-dim: #737b8c;
+    --line: rgba(13, 16, 22, 0.11);
+    --line-strong: rgba(13, 16, 22, 0.22);
+    --cobalt: #0048e8;
+    --cobalt-soft: #2563eb;
+    --cobalt-tint: rgba(0, 72, 232, 0.08);
+    --cobalt-line: rgba(0, 72, 232, 0.30);
+    --emerald: #047857;
+    --emerald-bright: #10b981;
+    --emerald-tint: rgba(4, 120, 87, 0.09);
+    --emerald-line: rgba(4, 120, 87, 0.32);
+    --amber: #c2410c;
+    --slate-bar: #334155;
+    --shadow-card: 0 24px 60px rgba(13, 16, 22, 0.08), 0 4px 14px rgba(13, 16, 22, 0.04);
+    --shadow-elev: 0 32px 84px rgba(13, 16, 22, 0.13), 0 6px 18px rgba(13, 16, 22, 0.05);
+    --font-sans: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 9px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg-paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(1200px 760px at 78% 22%, rgba(255, 255, 255, 0.85), rgba(244, 242, 236, 0) 68%),
+      radial-gradient(960px 640px at 14% 88%, rgba(0, 72, 232, 0.045), rgba(244, 242, 236, 0) 65%),
+      var(--bg-paper);
+  }
+
+  /* Subtle architectural Swiss drafting grid */
+  #draft-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(13, 16, 22, 0.036) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(13, 16, 22, 0.036) 1px, transparent 1px);
+    background-size: 96px 96px;
+    opacity: 0.7;
+  }
+
+  /* Full-frame Three.js WebGL Daylight Studio Canvas */
+  #gl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Persistent Swiss Top Header & Progress Hairline */
+  #progress-track {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(13, 16, 22, 0.06);
+    z-index: 80;
+  }
+  #progress-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: var(--cobalt);
+  }
+
+  #topbar {
+    position: absolute;
+    top: 36px; left: 72px; right: 72px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 70;
+    pointer-events: none;
+  }
+  .brand-lock {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .brand-cube {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: var(--cobalt);
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .brand-divider { width: 1px; height: 16px; background: var(--line-strong); }
+  .brand-sub { color: var(--ink-muted); font-weight: 500; font-size: 15px; }
+
+  #chapter-label {
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Clean Bottom Caption Pill */
+  #caption-wrap {
+    position: absolute;
+    bottom: 38px; left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    z-index: 75;
+    pointer-events: none;
+  }
+  #caption-pill {
+    max-width: 1240px;
+    padding: 13px 26px;
+    border-radius: 12px;
+    background: rgba(13, 16, 22, 0.90);
+    color: #faf9f6;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 14px 36px rgba(13, 16, 22, 0.22);
+    opacity: 0;
+  }
+
+  /* Scene Base */
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: 108px 72px 118px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .mono { font-family: var(--font-mono); }
+
+  /* ── Scene 1: Swiss Title Hook + 3D WebGL Grid ─────────────────────────── */
+  #s1 { justify-content: flex-start; padding-left: 112px; }
+  #s1-copy {
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  #s1-tag {
+    align-self: flex-start;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    box-shadow: 0 4px 12px rgba(13,16,22,0.04);
+  }
+  #s1-h1 {
+    font-size: 98px;
+    font-weight: 780;
+    line-height: 0.99;
+    letter-spacing: -0.042em;
+    color: var(--ink);
+  }
+  #s1-sub {
+    font-size: 27px;
+    line-height: 1.42;
+    color: var(--ink-muted);
+    font-weight: 450;
+    max-width: 660px;
+  }
+  #s1-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .step-chip {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .step-chip.accent {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #fff;
+  }
+
+  /* ── Shared App Shell (Scenes 2 & 4: External Control Registry) ────────── */
+  .app-shell {
+    width: 1700px;
+    height: 800px;
+    border-radius: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-elev);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .app-bar {
+    height: 62px;
+    padding: 0 28px;
+    background: #faf9f6;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-crumb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15.5px;
+    color: var(--ink-muted);
+  }
+  .app-crumb strong { color: var(--ink); font-weight: 660; }
+  .app-actions { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 640;
+    border: 1px solid var(--line);
+    background: var(--bg-card);
+    color: var(--ink);
+  }
+  .btn-primary {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0, 72, 232, 0.22);
+  }
+  .btn-emerald {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(4, 120, 87, 0.22);
+  }
+
+  .split-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 640px 1fr;
+    overflow: hidden;
+  }
+  .split-left {
+    padding: 32px 34px;
+    background: #fcfbf8;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .split-right {
+    padding: 32px 36px;
+    background:
+      linear-gradient(rgba(13, 16, 22, 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(13, 16, 22, 0.032) 1px, transparent 1px),
+      #f5f4ef;
+    background-size: 32px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+  }
+
+  .field-group { display: flex; flex-direction: column; gap: 9px; }
+  .field-label { font-size: 14px; font-weight: 620; color: var(--ink); }
+  .field-input {
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--line-strong);
+    font-size: 19px;
+    font-weight: 560;
+    color: var(--ink);
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+  }
+  .field-input.focus {
+    border-color: var(--cobalt);
+    box-shadow: 0 0 0 4px rgba(0, 72, 232, 0.10);
+  }
+  .field-area {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--line-strong);
+    font-size: 17.5px;
+    line-height: 1.52;
+    color: var(--ink);
+    min-height: 176px;
+  }
+  .field-area.focus {
+    border-color: var(--cobalt);
+    box-shadow: 0 0 0 4px rgba(0, 72, 232, 0.10);
+  }
+  .caret {
+    display: inline-block;
+    width: 2px; height: 1.1em;
+    background: var(--cobalt);
+    vertical-align: -2px;
+    margin-left: 2px;
+  }
+
+  .prompt-card {
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prompt-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-weight: 550;
+  }
+
+  .preview-empty {
+    flex: 1;
+    border-radius: 18px;
+    border: 2px dashed rgba(13, 16, 22, 0.16);
+    background: rgba(255, 255, 255, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .preview-empty-ico {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ── Scene 3: Web LLM Decision Chat ────────────────────────────────────── */
+  #s3-shell {
+    width: 1580px;
+    height: 790px;
+    border-radius: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-elev);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .llm-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+  }
+  .llm-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .llm-tab.active {
+    background: var(--bg-card);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(13, 16, 22, 0.08);
+  }
+  #s3-chat-body {
+    flex: 1;
+    padding: 34px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    background: #fcfbf8;
+  }
+  .chat-user {
+    align-self: flex-end;
+    max-width: 760px;
+    padding: 16px 22px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 17px;
+    line-height: 1.45;
+    box-shadow: 0 10px 26px rgba(13,16,22,0.14);
+  }
+  .chat-user .cu-sub { font-size: 13px; opacity: 0.72; font-family: var(--font-mono); margin-top: 5px; }
+  .chat-ai-head { font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-bottom: -6px; }
+  .decisions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .dec-card {
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 6px 20px rgba(13,16,22,0.04);
+  }
+  .dec-card.picked {
+    border-color: var(--emerald);
+    background: #f6fcf9;
+  }
+  .dec-num { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--cobalt); }
+  .dec-q { font-size: 18px; font-weight: 660; line-height: 1.3; color: var(--ink); }
+  .dec-opts { display: flex; flex-direction: column; gap: 8px; }
+  .dec-opt {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg-paper);
+    font-size: 15px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dec-opt.selected {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #fff;
+    font-weight: 650;
+  }
+
+  #s3-file-out {
+    margin-top: auto;
+    padding: 20px 26px;
+    border-radius: 16px;
+    background: var(--emerald-tint);
+    border: 1.5px solid var(--emerald-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .file-left { display: flex; align-items: center; gap: 16px; }
+  .file-ico {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: var(--emerald);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .file-name { font-family: var(--font-mono); font-size: 21px; font-weight: 700; color: var(--ink); }
+  .file-sub { font-size: 14.5px; color: var(--ink-muted); margin-top: 2px; }
+  .file-tags { display: flex; gap: 8px; }
+  .clean-tag {
+    padding: 6px 13px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .clean-tag.ok { color: var(--emerald); border-color: var(--emerald-line); }
+
+  /* ── Scene 4: Paste Code & Live Playground ─────────────────────────────── */
+  .code-editor {
+    flex: 1;
+    padding: 20px 22px;
+    border-radius: 14px;
+    background: var(--bg-code);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .ck { color: #0048e8; font-weight: 600; }
+  .cs { color: #047857; }
+  .cc { color: #64748b; font-style: italic; }
+  .ct { color: #0f172a; font-weight: 700; }
+
+  .val-bar {
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--emerald-tint);
+    border: 1px solid var(--emerald-line);
+    color: var(--emerald);
+    font-size: 14.5px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .widget-preview-card {
+    flex: 1;
+    padding: 32px 34px;
+    border-radius: 18px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--cobalt-line);
+    box-shadow: 0 18px 46px rgba(13, 16, 22, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .wp-head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .wp-title { font-size: 28px; font-weight: 740; letter-spacing: -0.025em; }
+  .wp-sub { font-size: 14.5px; color: var(--ink-muted); margin-top: 4px; font-family: var(--font-mono); }
+  .wp-badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--cobalt-tint);
+    border: 1px solid var(--cobalt-line);
+    color: var(--cobalt);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 650;
+  }
+
+  .bars-list { display: flex; flex-direction: column; gap: 16px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 126px 1fr 112px;
+    gap: 18px;
+    align-items: center;
+    padding: 15px 18px;
+    border-radius: 13px;
+    background: var(--bg-paper);
+    border: 1.5px solid var(--line);
+  }
+  .bar-row.selected {
+    background: #eef6ff;
+    border-color: var(--cobalt);
+    box-shadow: 0 0 0 3px rgba(0, 72, 232, 0.12);
+  }
+  .bar-name { font-size: 17px; font-weight: 640; color: var(--ink); }
+  .bar-track {
+    height: 22px;
+    border-radius: 7px;
+    background: rgba(13, 16, 22, 0.07);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 7px;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  .bar-val {
+    font-family: var(--font-mono);
+    font-size: 17.5px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .pg-event-log {
+    margin-top: auto;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #f6fcf9;
+    border: 1px solid var(--emerald-line);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--emerald);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ── Scene 5: 3D Shadow DOM + Page Builder Drag & Drop ─────────────────── */
+  #s5-grid {
+    width: 1740px;
+    height: 780px;
+    display: grid;
+    grid-template-columns: 580px 1fr;
+    gap: 36px;
+    align-items: stretch;
+  }
+  #s5-3d-legend {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 0;
+  }
+  #s5-h2 {
+    font-size: 46px;
+    font-weight: 760;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    color: var(--ink);
+  }
+  #s5-layers { display: flex; flex-direction: column; gap: 12px; }
+  .layer-pill {
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .layer-pill span:last-child { font-family: var(--font-mono); font-size: 13px; color: var(--ink-muted); font-weight: 500; }
+
+  #s5-builder {
+    border-radius: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-elev);
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    overflow: hidden;
+    position: relative;
+  }
+  .pb-tray {
+    padding: 24px 20px;
+    background: #faf9f6;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pb-item {
+    padding: 13px 15px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .pb-item.custom {
+    border-color: var(--cobalt-line);
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+  }
+  .pb-canvas {
+    padding: 26px 28px;
+    background: #f5f4ef;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  #pb-drop-slot {
+    height: 318px;
+    border-radius: 16px;
+    border: 2px dashed rgba(0, 72, 232, 0.34);
+    background: rgba(255, 255, 255, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--cobalt);
+    position: relative;
+    overflow: hidden;
+  }
+  #pb-dropped-widget {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-card);
+    border: 1.5px solid var(--cobalt-line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    opacity: 0;
+  }
+  .mini-bar-row {
+    display: grid;
+    grid-template-columns: 108px 1fr 94px;
+    gap: 14px;
+    align-items: center;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--bg-paper);
+    border: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .mini-bar-row.selected {
+    border-color: var(--cobalt);
+    background: #eef6ff;
+  }
+  .pb-table {
+    flex: 1;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tbl-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 140px 110px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 14.5px;
+    background: var(--bg-paper);
+    align-items: center;
+  }
+  .tbl-row.head { background: transparent; color: var(--ink-dim); font-weight: 600; padding: 4px 14px; }
+  .tbl-status {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    background: var(--emerald-tint);
+    color: var(--emerald);
+  }
+  .tbl-status.alt { background: var(--cobalt-tint); color: var(--cobalt); }
+
+  /* ── Scene 6: Swiss Close ──────────────────────────────────────────────── */
+  #s6 { justify-content: flex-start; padding-left: 128px; }
+  #s6-wrap {
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  #s6-wordmark {
+    font-family: var(--font-mono);
+    font-size: 92px;
+    font-weight: 780;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    line-height: 1;
+  }
+  #s6-tagline {
+    font-size: 30px;
+    color: var(--ink-muted);
+    font-weight: 480;
+    line-height: 1.3;
+  }
+  #s6-cmd {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 18px 28px;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 600;
+    box-shadow: 0 20px 50px rgba(13, 16, 22, 0.18);
+  }
+  #s6-meta {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+
+  /* Pointer & Drag Chips */
+  .cursor-svg {
+    position: absolute;
+    width: 28px; height: 28px;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 6px 10px rgba(13,16,22,0.28));
+  }
+  #s5-drag-ghost {
+    position: absolute;
+    z-index: 55;
+    padding: 12px 18px;
+    border-radius: 11px;
+    background: var(--cobalt);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 650;
+    box-shadow: 0 18px 36px rgba(0, 72, 232, 0.34);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="draft-grid"></div>
+  <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <div id="topbar">
+    <div class="brand-lock">
+      <div class="brand-cube">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </div>
+      <span>Devum</span>
+      <span class="brand-divider"></span>
+      <span class="brand-sub">External Control Registry</span>
+    </div>
+    <div id="chapter-label">01 / Overview</div>
+  </div>
+
+  <!-- SCENE 1: HOOK + 3D MODULE GRID -->
+  <section id="s1" class="scene">
+    <div id="s1-copy">
+      <div id="s1-tag">devum-widget v1.0.2</div>
+      <h1 id="s1-h1">Custom code<br>inside Devum.</h1>
+      <p id="s1-sub">Describe what you need, answer a few questions in your favorite AI chat, paste the script, and drag it onto any page.</p>
+      <div id="s1-steps">
+        <span class="step-chip">Name &amp; Requirements</span>
+        <span class="step-chip">Copy Prompt</span>
+        <span class="step-chip">Paste &amp; Preview</span>
+        <span class="step-chip accent">Drag &amp; Drop Live</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: EXTERNAL CONTROL REGISTRY SETUP -->
+  <section id="s2" class="scene">
+    <div class="app-shell" id="s2-shell">
+      <div class="app-bar">
+        <div class="app-crumb">
+          <div class="brand-cube" style="width:24px;height:24px;border-radius:6px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </div>
+          <span>External Control Registry</span>
+          <span style="opacity:0.4;">/</span>
+          <strong>New custom widget</strong>
+        </div>
+        <div class="app-actions">
+          <span class="btn">Save draft</span>
+        </div>
+      </div>
+
+      <div class="split-body">
+        <div class="split-left">
+          <div class="field-group">
+            <div class="field-label">Widget name</div>
+            <div class="field-input focus" id="s2-name"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">Requirements</div>
+            <div class="field-area" id="s2-req"></div>
+          </div>
+
+          <div class="prompt-card" id="s2-prompt-card">
+            <div class="prompt-meta">
+              <span>Ready-made AI prompt</span>
+              <span class="mono">includes devum-widget v1.0.2 rules</span>
+            </div>
+            <div style="font-size:14.5px;color:var(--ink-muted);line-height:1.45;">
+              Automatically attaches your schema contract, Shadow DOM rules, and manifest validator.
+            </div>
+            <div style="display:flex;justify-content:flex-start;margin-top:4px;">
+              <div class="btn btn-primary" id="s2-copy-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span id="s2-copy-txt">Copy prompt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-right">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:18px;font-weight:680;">Live playground</span>
+            <span class="clean-tag">Awaiting script</span>
+          </div>
+          <div class="preview-empty">
+            <div class="preview-empty-ico">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+            <div style="font-size:21px;font-weight:660;color:var(--ink);">Paste generated .js to preview live</div>
+            <div style="font-size:15.5px;color:var(--ink-muted);max-width:440px;">
+              Devum validates your manifest and renders the Shadow DOM widget right here before you save.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <svg class="cursor-svg" id="s2-cursor" viewBox="0 0 24 24" fill="#0d1016" stroke="#ffffff" stroke-width="1.5">
+        <path d="M4 3l16 8-7 2-3 7L4 3z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SCENE 3: WEB LLM DECISION QUESTIONS -->
+  <section id="s3" class="scene">
+    <div id="s3-shell">
+      <div class="app-bar">
+        <div class="app-crumb"><strong>Web AI Chat</strong><span>Paste the copied prompt into the model you prefer</span></div>
+        <div class="llm-tabs">
+          <div class="llm-tab active" id="tab-0">ChatGPT</div>
+          <div class="llm-tab" id="tab-1">Claude</div>
+          <div class="llm-tab" id="tab-2">Gemini</div>
+        </div>
+      </div>
+
+      <div id="s3-chat-body">
+        <div class="chat-user" id="s3-user-msg">
+          <div>Build a custom Devum widget named <strong>Totals by Status</strong> that shows order totals as interactive bars and filters the sibling table on click.</div>
+          <div class="cu-sub">devum-widget v1.0.2 prompt attached (ask clarifying questions before coding)</div>
+        </div>
+
+        <div class="chat-ai-head" id="s3-ai-head">Before generating the bundle, confirm three quick design decisions:</div>
+
+        <div class="decisions-grid">
+          <div class="dec-card" id="dec-0">
+            <div class="dec-num">Decision 01</div>
+            <div class="dec-q">Group bars by which field?</div>
+            <div class="dec-opts">
+              <div class="dec-opt selected" id="opt-0"><span>status</span><span>✓</span></div>
+              <div class="dec-opt"><span>region</span></div>
+            </div>
+          </div>
+
+          <div class="dec-card" id="dec-1">
+            <div class="dec-num">Decision 02</div>
+            <div class="dec-q">When a bar is clicked?</div>
+            <div class="dec-opts">
+              <div class="dec-opt selected" id="opt-1"><span>Filter sibling table</span><span>✓</span></div>
+              <div class="dec-opt"><span>Open record drawer</span></div>
+            </div>
+          </div>
+
+          <div class="dec-card" id="dec-2">
+            <div class="dec-num">Decision 03</div>
+            <div class="dec-q">Show currency formatting?</div>
+            <div class="dec-opts">
+              <div class="dec-opt selected" id="opt-2"><span>Yes, USD ($)</span><span>✓</span></div>
+              <div class="dec-opt"><span>Plain numbers</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="s3-file-out">
+          <div class="file-left">
+            <div class="file-ico">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </div>
+            <div>
+              <div class="file-name">totals-by-status.js</div>
+              <div class="file-sub">Single classic IIFE bundle ready to paste back into Devum</div>
+            </div>
+          </div>
+          <div class="file-tags">
+            <span class="clean-tag">Shadow DOM</span>
+            <span class="clean-tag ok">Valid manifest</span>
+            <span class="clean-tag">4.2 KB</span>
+          </div>
+        </div>
+      </div>
+
+      <svg class="cursor-svg" id="s3-cursor" viewBox="0 0 24 24" fill="#0d1016" stroke="#ffffff" stroke-width="1.5">
+        <path d="M4 3l16 8-7 2-3 7L4 3z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SCENE 4: PASTE JS & LIVE PLAYGROUND PREVIEW -->
+  <section id="s4" class="scene">
+    <div class="app-shell" id="s4-shell">
+      <div class="app-bar">
+        <div class="app-crumb">
+          <div class="brand-cube" style="width:24px;height:24px;border-radius:6px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </div>
+          <span>External Control Registry</span>
+          <span style="opacity:0.4;">/</span>
+          <strong>Totals by Status</strong>
+        </div>
+        <div class="app-actions">
+          <div class="btn btn-primary" id="s4-save-btn">Save widget</div>
+        </div>
+      </div>
+
+      <div class="split-body">
+        <div class="split-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="field-label">Pasted bundle (totals-by-status.js)</span>
+            <span class="clean-tag mono" style="font-size:12px;">IIFE</span>
+          </div>
+          <div class="code-editor" id="s4-code"></div>
+          <div class="val-bar" id="s4-val">
+            <span>Manifest valid (list mode, 2 fields, 1 event)</span>
+            <span class="mono">0 errors</span>
+          </div>
+        </div>
+
+        <div class="split-right">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:18px;font-weight:680;">Live playground</span>
+            <span class="clean-tag ok" id="s4-live-tag">Interactive preview</span>
+          </div>
+
+          <div class="widget-preview-card" id="s4-widget">
+            <div class="wp-head">
+              <div>
+                <div class="wp-title">Totals by status</div>
+                <div class="wp-sub">groupField: status  |  valueField: amount</div>
+              </div>
+              <span class="wp-badge">#shadow-root</span>
+            </div>
+
+            <div class="bars-list">
+              <div class="bar-row" id="s4-b0">
+                <span class="bar-name">Delivered</span>
+                <div class="bar-track"><div class="bar-fill" style="background:var(--emerald);"></div></div>
+                <span class="bar-val">$74,900</span>
+              </div>
+              <div class="bar-row" id="s4-b1">
+                <span class="bar-name">Approved</span>
+                <div class="bar-track"><div class="bar-fill" style="background:var(--cobalt);"></div></div>
+                <span class="bar-val">$48,200</span>
+              </div>
+              <div class="bar-row" id="s4-b2">
+                <span class="bar-name">In Transit</span>
+                <div class="bar-track"><div class="bar-fill" style="background:#0284c7;"></div></div>
+                <span class="bar-val">$31,650</span>
+              </div>
+              <div class="bar-row" id="s4-b3">
+                <span class="bar-name">Pending</span>
+                <div class="bar-track"><div class="bar-fill" style="background:var(--amber);"></div></div>
+                <span class="bar-val">$19,400</span>
+              </div>
+            </div>
+
+            <div class="pg-event-log" id="s4-log">
+              <span>Event raised: <strong>group_selected</strong> (Delivered, 14 records)</span>
+              <span>48 total orders</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <svg class="cursor-svg" id="s4-cursor" viewBox="0 0 24 24" fill="#0d1016" stroke="#ffffff" stroke-width="1.5">
+        <path d="M4 3l16 8-7 2-3 7L4 3z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SCENE 5: 3D SHADOW DOM + PAGE BUILDER DRAG & DROP -->
+  <section id="s5" class="scene">
+    <div id="s5-grid">
+      <div id="s5-3d-legend">
+        <div>
+          <h2 id="s5-h2">Isolated by design.<br>Ready in Page Builder.</h2>
+          <p style="font-size:19px;color:var(--ink-muted);margin-top:16px;line-height:1.45;">
+            Every saved widget runs inside its own Shadow DOM boundary with typed access to Devum data and events.
+          </p>
+        </div>
+
+        <div id="s5-layers">
+          <div class="layer-pill" id="ly-top"><span style="color:var(--cobalt);">03  Widget UI</span><span>Shadow DOM</span></div>
+          <div class="layer-pill" id="ly-mid"><span>02  Style Boundary</span><span>Zero CSS leaks</span></div>
+          <div class="layer-pill" id="ly-bot"><span style="color:var(--emerald);">01  ExternalControlApi</span><span>Data &amp; events</span></div>
+        </div>
+      </div>
+
+      <div id="s5-builder">
+        <div class="pb-tray">
+          <div class="field-label" style="margin-bottom:4px;">Page Builder</div>
+          <div class="pb-item">Data Table</div>
+          <div class="pb-item">Metric Card</div>
+          <div class="pb-item">Record Form</div>
+          <div style="height:1px;background:var(--line);margin:8px 0;"></div>
+          <div class="field-label">Custom Widgets</div>
+          <div class="pb-item custom" id="pb-tray-item">Totals by Status</div>
+        </div>
+
+        <div class="pb-canvas">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:17px;font-weight:680;">Orders Dashboard</span>
+            <span class="clean-tag ok" id="pb-state-tag">Runtime live</span>
+          </div>
+
+          <div id="pb-drop-slot">
+            <span id="pb-drop-hint">Drop saved custom widget here</span>
+            <div id="pb-dropped-widget">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:20px;font-weight:720;">Totals by status</span>
+                <span class="wp-badge" style="font-size:11.5px;">#shadow-root</span>
+              </div>
+              <div class="mini-bar-row" id="pb-m0">
+                <span>Delivered</span>
+                <div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:var(--emerald);"></div></div>
+                <span class="mono" style="text-align:right;">$74,900</span>
+              </div>
+              <div class="mini-bar-row" id="pb-m1">
+                <span>Approved</span>
+                <div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:var(--cobalt);"></div></div>
+                <span class="mono" style="text-align:right;">$48,200</span>
+              </div>
+              <div class="mini-bar-row" id="pb-m2">
+                <span>In Transit</span>
+                <div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:#0284c7;"></div></div>
+                <span class="mono" style="text-align:right;">$31,650</span>
+              </div>
+              <div class="mini-bar-row" id="pb-m3">
+                <span>Pending</span>
+                <div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:var(--amber);"></div></div>
+                <span class="mono" style="text-align:right;">$19,400</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pb-table">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:16px;font-weight:680;" id="pb-tbl-title">Orders</span>
+              <span class="mono" style="font-size:12.5px;color:var(--emerald);" id="pb-tbl-filter">All records</span>
+            </div>
+            <div class="tbl-row head"><span>Order</span><span>Customer</span><span>Status</span><span style="text-align:right;">Amount</span></div>
+            <div class="tbl-row"><span class="mono" style="font-weight:650;">ORD-4821</span><span>North Plant</span><span class="tbl-status">Delivered</span><span class="mono" style="text-align:right;font-weight:650;">$18,400</span></div>
+            <div class="tbl-row" id="tr-2"><span class="mono" style="font-weight:650;">ORD-4819</span><span>Metro Hub</span><span class="tbl-status alt" id="ts-2">Approved</span><span class="mono" style="text-align:right;font-weight:650;">$21,500</span></div>
+            <div class="tbl-row"><span class="mono" style="font-weight:650;">ORD-4814</span><span>Port Yard</span><span class="tbl-status">Delivered</span><span class="mono" style="text-align:right;font-weight:650;">$19,800</span></div>
+          </div>
+        </div>
+
+        <div id="s5-drag-ghost">Totals by Status</div>
+        <svg class="cursor-svg" id="s5-cursor" viewBox="0 0 24 24" fill="#0d1016" stroke="#ffffff" stroke-width="1.5">
+          <path d="M4 3l16 8-7 2-3 7L4 3z"></path>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: SWISS CLOSE + 3D GLASS CUBE -->
+  <section id="s6" class="scene">
+    <div id="s6-wrap">
+      <div id="s6-wordmark">devum-widget</div>
+      <div id="s6-tagline">Name it. Prompt it. Paste it. Drag it live.</div>
+      <div id="s6-cmd">npx devum-widget init my-widget</div>
+      <div id="s6-meta">npmjs.com/package/devum-widget  (v1.0.2, MIT)</div>
+    </div>
+  </section>
+
+  <div id="caption-wrap"><div id="caption-pill"></div></div>
+</div>
+
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+
+// Fallback timeline for standalone browser preview
+window.TIMELINE = window.TIMELINE || {
+  total_duration: 60,
+  scenes: [
+    { id: 's1_hook', title: '01 / Overview', start: 0, end: 8, captions: [{ start: 0.4, end: 7.4, text: "Need a widget Devum doesn't have yet?" }] },
+    { id: 's2_registry', title: '02 / Registry Setup', start: 8, end: 18, captions: [{ start: 8.3, end: 17.4, text: 'Enter a widget name, describe your requirements, and click Copy Prompt.' }] },
+    { id: 's3_llm', title: '03 / AI Decision Flow', start: 18, end: 30, captions: [{ start: 18.3, end: 29.4, text: 'Answer a few quick decisions and get one self-contained JavaScript file.' }] },
+    { id: 's4_playground', title: '04 / Live Playground', start: 30, end: 42, captions: [{ start: 30.3, end: 41.4, text: 'Paste back into Widget Builder, preview live, and save in one click.' }] },
+    { id: 's5_page', title: '05 / Drag & Drop Live', start: 42, end: 54, captions: [{ start: 42.3, end: 53.4, text: 'Isolated inside Shadow DOM. Just drag, drop, and ship.' }] },
+    { id: 's6_close', title: '06 / devum-widget', start: 54, end: 60, captions: [{ start: 54.3, end: 58.6, text: 'Custom widgets in Devum — built by conversation, ready for production.' }] },
+  ],
+};
+
+// ── Syntax-Highlighted Code Snippet (Light Swiss Theme) ────────────────────
+const CODE_HTML = [
+  `<span class="ck">const</span> manifest = {`,
+  `  recordMode: <span class="cs">'list'</span>,`,
+  `  fields: [`,
+  `    { name: <span class="cs">'groupField'</span>, defaultField: <span class="cs">'status'</span> },`,
+  `    { name: <span class="cs">'valueField'</span>, defaultField: <span class="cs">'amount'</span> },`,
+  `  ],`,
+  `  eventsRaised: [<span class="cs">'group_selected'</span>],`,
+  `};`,
+  ``,
+  `<span class="ck">class</span> <span class="ct">TotalsByStatus</span> <span class="ck">extends</span> <span class="ct">HTMLElement</span> {`,
+  `  root = <span class="ck">this</span>.attachShadow({ mode: <span class="cs">'open'</span> });`,
+  `  setExternalControlApi(api) {`,
+  `    api.on(<span class="cs">'data'</span>, d =&gt; <span class="ck">this</span>.render(d.records));`,
+  `  }`,
+  `}`,
+  ``,
+  `<span class="ct">defineExternalControl</span>(TotalsByStatus, { manifest });`,
+  `<span class="cc">// 4.2 KB classic IIFE bundle, zero internals</span>`,
+].join('\n');
+document.getElementById('s4-code').innerHTML = `<pre style="margin:0;font-family:inherit;white-space:pre-wrap;">${CODE_HTML}</pre>`;
+
+// ── Three.js Daylight Studio 3D Scene ───────────────────────────────────────
+const canvas = document.getElementById('gl-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setSize(1920, 1080, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene3d = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1920 / 1080, 0.1, 100);
+camera.position.set(0, 1.5, 11.2);
+
+// Soft Swiss daylight lighting
+const hemi = new THREE.HemisphereLight(0xffffff, 0xe8e4db, 1.15);
+scene3d.add(hemi);
+const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.65);
+keyLight.position.set(6, 10, 8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.radius = 4;
+scene3d.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.9);
+rimLight.position.set(-7, 4, -5);
+scene3d.add(rimLight);
+
+// Materials (Swiss architectural ceramic, cobalt glass, anodized emerald)
+const matCeramic = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.04 });
+const matWarmStone = new THREE.MeshStandardMaterial({ color: 0xe6e2d9, roughness: 0.52, metalness: 0.02 });
+const matCobalt = new THREE.MeshPhysicalMaterial({
+  color: 0x0048e8, roughness: 0.16, metalness: 0.12,
+  clearcoat: 0.9, clearcoatRoughness: 0.14,
+});
+const matEmerald = new THREE.MeshPhysicalMaterial({
+  color: 0x047857, roughness: 0.22, metalness: 0.14,
+  clearcoat: 0.7, clearcoatRoughness: 0.2,
+});
+const matGlass = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, roughness: 0.10, metalness: 0.0,
+  transmission: 0.65, transparent: true, opacity: 0.72,
+  thickness: 0.4,
+});
+const matEdge = new THREE.LineBasicMaterial({ color: 0x0d1016, transparent: true, opacity: 0.24 });
+
+// Group A: Scene 1 isometric 3x3 modular Devum grid (right side)
+const gridGroup = new THREE.Group();
+const tileGeo = new THREE.BoxGeometry(1.18, 0.24, 1.18);
+let centerHeroTile = null;
+for (let x = -1; x <= 1; x++) {
+  for (let z = -1; z <= 1; z++) {
+    const isCenter = (x === 0 && z === 0);
+    const mat = isCenter ? matCobalt : ((x + z) % 2 === 0 ? matCeramic : matWarmStone);
+    const mesh = new THREE.Mesh(tileGeo, mat);
+    mesh.position.set(x * 1.44, isCenter ? 0.55 : 0, z * 1.44);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    if (isCenter) {
+      mesh.scale.set(1, 3.2, 1);
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(tileGeo), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
+      mesh.add(wire);
+      centerHeroTile = mesh;
+    }
+    gridGroup.add(mesh);
+  }
+}
+gridGroup.position.set(2.95, 1.05, -0.8);
+gridGroup.rotation.set(0.50, -0.62, 0);
+scene3d.add(gridGroup);
+
+// Group B: Scene 5 exploded 3D Shadow DOM stack (left side)
+const stackGroup = new THREE.Group();
+const plateGeo = new THREE.BoxGeometry(3.2, 0.22, 2.2);
+const plateBot = new THREE.Mesh(plateGeo, matEmerald);
+const plateMid = new THREE.Mesh(plateGeo, matGlass);
+const plateTop = new THREE.Mesh(plateGeo, matCobalt);
+[plateBot, plateMid, plateTop].forEach(m => {
+  m.castShadow = true;
+  m.receiveShadow = true;
+  const ed = new THREE.LineSegments(new THREE.EdgesGeometry(plateGeo), matEdge);
+  m.add(ed);
+  stackGroup.add(m);
+});
+// Corner alignment pins connecting the layers
+const pinGeo = new THREE.CylinderGeometry(0.02, 0.02, 2.6, 12);
+const pinMat = new THREE.MeshStandardMaterial({ color: 0x0d1016, transparent: true, opacity: 0.22 });
+[[-1.35, -0.85], [1.35, -0.85], [-1.35, 0.85], [1.35, 0.85]].forEach(([px, pz]) => {
+  const pin = new THREE.Mesh(pinGeo, pinMat);
+  pin.position.set(px, 0, pz);
+  stackGroup.add(pin);
+});
+stackGroup.position.set(-4.35, 0.45, -1.3);
+stackGroup.rotation.set(0.32, 0.52, 0);
+scene3d.add(stackGroup);
+
+// Group C: Scene 6 sleek frosted cobalt glass hero cube (right side)
+const closeGroup = new THREE.Group();
+const cubeGeo = new THREE.BoxGeometry(2.15, 2.15, 2.15);
+const cubeMesh = new THREE.Mesh(cubeGeo, matCobalt);
+cubeMesh.castShadow = true;
+const frameGeo = new THREE.BoxGeometry(2.75, 2.75, 2.75);
+const frameWire = new THREE.LineSegments(new THREE.EdgesGeometry(frameGeo), new THREE.LineBasicMaterial({ color: 0x0d1016, transparent: true, opacity: 0.35 }));
+closeGroup.add(cubeMesh, frameWire);
+closeGroup.position.set(3.15, 1.05, -0.8);
+scene3d.add(closeGroup);
+
+// ── Math Helpers ────────────────────────────────────────────────────────────
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, t0, d) => clamp((t - t0) / Math.max(0.0001, d));
+const eoExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const eoCubic = x => 1 - Math.pow(1 - x, 3);
+const eioCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const typeText = (s, p) => s.slice(0, Math.floor(s.length * clamp(p)));
+
+function sceneOp(t, s, e, fade = 0.40) {
+  if (t < s - 0.04 || t > e + 0.04) return 0;
+  return Math.min(eoCubic(clamp((t - s) / fade)), eoCubic(clamp((e - t) / fade)));
+}
+function reveal(el, p, y = 22, sc = 1) {
+  const e = eoExpo(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translate3d(0, ${lerp(y, 0, e).toFixed(2)}px, 0) scale(${lerp(sc, 1, e).toFixed(4)})`;
+}
+
+// ── Deterministic Frame Renderer ────────────────────────────────────────────
+window.setTime = function(t) {
+  const TL = window.TIMELINE;
+  const S = TL.scenes;
+  const total = TL.total_duration;
+
+  document.getElementById('progress-fill').style.transform = `scaleX(${clamp(t / total).toFixed(5)})`;
+
+  // Active chapter & captions
+  let active = 0;
+  for (let i = 0; i < S.length; i++) if (t >= S[i].start && t < S[i].end) active = i;
+  document.getElementById('chapter-label').textContent = S[active].title;
+
+  let capTxt = '', capA = 0;
+  for (const sc of S) {
+    for (const c of sc.captions) {
+      if (t >= c.start - 0.08 && t <= c.end + 0.16) {
+        capTxt = c.text;
+        capA = Math.min(clamp((t - (c.start - 0.06)) / 0.2), clamp(((c.end + 0.14) - t) / 0.2));
+      }
+    }
+  }
+  const cp = document.getElementById('caption-pill');
+  cp.textContent = capTxt;
+  cp.style.opacity = capA.toFixed(3);
+  cp.style.transform = `translateY(${lerp(8, 0, eoCubic(capA)).toFixed(1)}px)`;
+
+  // Scene visibility
+  const ids = ['s1','s2','s3','s4','s5','s6'];
+  const ops = ids.map((id, i) => {
+    const el = document.getElementById(id);
+    const op = sceneOp(t, S[i].start, S[i].end, i === 0 ? 0.30 : 0.42);
+    el.style.opacity = op.toFixed(4);
+    el.style.display = op > 0.002 ? 'flex' : 'none';
+    return op;
+  });
+
+  // ── 3D WebGL Visibility & Choreography ────────────────────────────────────
+  gridGroup.visible = ops[0] > 0.01;
+  if (gridGroup.visible) {
+    const lt = t - S[0].start;
+    gridGroup.rotation.y = -0.62 + lt * 0.14;
+    gridGroup.position.y = 1.05 + Math.sin(lt * 0.85) * 0.11;
+    const rise = eoExpo(prog(lt, 0.25, 1.35));
+    centerHeroTile.position.y = lerp(0.05, 0.88, rise);
+    gridGroup.scale.setScalar(lerp(0.76, 0.86, eoExpo(prog(lt, 0, 1.0))));
+  }
+
+  stackGroup.visible = ops[4] > 0.01;
+  if (stackGroup.visible) {
+    const lt = t - S[4].start;
+    const ex = eoExpo(prog(lt, 0.2, 1.4));
+    plateBot.position.y = lerp(-0.18, -0.82, ex);
+    plateMid.position.y = 0;
+    plateTop.position.y = lerp(0.18, 0.82, ex);
+    stackGroup.rotation.y = 0.45 + lt * 0.22;
+    stackGroup.position.y = 1.16 + Math.sin(lt * 0.9) * 0.05;
+    stackGroup.position.x = -4.08;
+    stackGroup.scale.setScalar(0.54);
+  }
+
+  closeGroup.visible = ops[5] > 0.01;
+  if (closeGroup.visible) {
+    const lt = t - S[5].start;
+    const sc = eoExpo(prog(lt, 0.1, 1.0));
+    closeGroup.scale.setScalar(lerp(0.60, 0.78, sc));
+    closeGroup.position.y = 1.05 + Math.sin(lt * 0.9) * 0.08;
+    cubeMesh.rotation.set(lt * 0.36 + 0.4, lt * 0.52 + 0.5, 0);
+    frameWire.rotation.set(-lt * 0.18 + 0.2, lt * 0.28 + 0.3, 0);
+  }
+  renderer.render(scene3d, camera);
+
+  // ── Scene 1: Hook ─────────────────────────────────────────────────────────
+  if (ops[0] > 0.002) {
+    const lt = t - S[0].start;
+    reveal(document.getElementById('s1-tag'), prog(lt, 0.08, 0.65), 14);
+    reveal(document.getElementById('s1-h1'), prog(lt, 0.22, 0.85), 30);
+    reveal(document.getElementById('s1-sub'), prog(lt, 0.62, 0.80), 20);
+    reveal(document.getElementById('s1-steps'), prog(lt, 1.05, 0.80), 16);
+  }
+
+  // ── Scene 2: Registry Setup ───────────────────────────────────────────────
+  if (ops[1] > 0.002) {
+    const lt = t - S[1].start;
+    const dur = S[1].duration;
+    reveal(document.getElementById('s2-shell'), prog(lt, 0.0, 0.65), 24, 0.975);
+
+    const nm = 'Totals by Status';
+    const rq = 'Show order totals grouped by status as interactive bars. Clicking a status should filter the orders table.';
+    const pNm = prog(lt, 0.55, 1.15);
+    const pRq = prog(lt, 1.95, 2.85);
+    const nmEl = document.getElementById('s2-name');
+    const rqEl = document.getElementById('s2-req');
+    nmEl.innerHTML = typeText(nm, pNm) + (pNm > 0 && pNm < 1 ? '<span class="caret"></span>' : '');
+    rqEl.innerHTML = typeText(rq, pRq) + (pRq > 0 && pRq < 1 ? '<span class="caret"></span>' : '');
+    nmEl.classList.toggle('focus', pNm < 1);
+    rqEl.classList.toggle('focus', pNm >= 1 && pRq < 1);
+
+    const tClick = dur * 0.72;
+    const cur = document.getElementById('s2-cursor');
+    const mp = eioCubic(prog(lt, dur * 0.50, dur * 0.20));
+    cur.style.opacity = clamp(prog(lt, dur * 0.48, 0.25)).toFixed(3);
+    cur.style.transform = `translate3d(${lerp(900, 152, mp).toFixed(1)}px, ${lerp(560, 610, mp).toFixed(1)}px, 0) scale(${lt >= tClick && lt < tClick + 0.16 ? 0.82 : 1})`;
+
+    const btn = document.getElementById('s2-copy-btn');
+    const copied = lt >= tClick;
+    btn.classList.toggle('btn-emerald', copied);
+    btn.classList.toggle('btn-primary', !copied);
+    document.getElementById('s2-copy-txt').textContent = copied ? 'Copied prompt with rules' : 'Copy prompt';
+  }
+
+  // ── Scene 3: Web LLM Decision Flow ────────────────────────────────────────
+  if (ops[2] > 0.002) {
+    const lt = t - S[2].start;
+    const dur = S[2].duration;
+    reveal(document.getElementById('s3-shell'), prog(lt, 0.0, 0.65), 24, 0.975);
+    reveal(document.getElementById('s3-user-msg'), prog(lt, 0.25, 0.65), 16);
+    reveal(document.getElementById('s3-ai-head'), prog(lt, 1.05, 0.55), 12);
+
+    // Subtle tab rotation showcasing ChatGPT / Claude / Gemini
+    const activeTab = Math.floor(lt / 2.2) % 3;
+    [0, 1, 2].forEach(i => document.getElementById(`tab-${i}`).classList.toggle('active', i === activeTab));
+
+    const pickTimes = [dur * 0.40, dur * 0.52, dur * 0.64];
+    [0, 1, 2].forEach(i => {
+      const card = document.getElementById(`dec-${i}`);
+      reveal(card, prog(lt, 1.35 + i * 0.28, 0.60), 18, 0.97);
+      const picked = lt >= pickTimes[i];
+      card.classList.toggle('picked', picked);
+      document.getElementById(`opt-${i}`).classList.toggle('selected', picked);
+    });
+
+    // Cursor tapping each decision card smoothly
+    const cur = document.getElementById('s3-cursor');
+    const positions = [[240, 440], [720, 440], [1200, 440]];
+    if (lt >= dur * 0.30 && lt < dur * 0.74) {
+      let x = 240, y = 520;
+      if (lt < pickTimes[0]) {
+        const p = eioCubic(prog(lt, dur * 0.30, pickTimes[0] - dur * 0.30));
+        x = lerp(160, positions[0][0], p); y = lerp(600, positions[0][1], p);
+      } else if (lt < pickTimes[1]) {
+        const p = eioCubic(prog(lt, pickTimes[0] + 0.12, pickTimes[1] - pickTimes[0] - 0.12));
+        x = lerp(positions[0][0], positions[1][0], p); y = positions[1][1];
+      } else {
+        const p = eioCubic(prog(lt, pickTimes[1] + 0.12, pickTimes[2] - pickTimes[1] - 0.12));
+        x = lerp(positions[1][0], positions[2][0], p); y = positions[2][1];
+      }
+      cur.style.opacity = '1';
+      cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    } else {
+      cur.style.opacity = '0';
+    }
+
+    reveal(document.getElementById('s3-file-out'), prog(lt, dur * 0.72, 0.70), 20, 0.97);
+  }
+
+  // ── Scene 4: Paste Code & Live Playground ─────────────────────────────────
+  if (ops[3] > 0.002) {
+    const lt = t - S[3].start;
+    const dur = S[3].duration;
+    reveal(document.getElementById('s4-shell'), prog(lt, 0.0, 0.65), 24, 0.975);
+    reveal(document.getElementById('s4-code'), prog(lt, 0.25, 0.55), 12);
+    reveal(document.getElementById('s4-val'), prog(lt, 1.05, 0.55), 10);
+    reveal(document.getElementById('s4-widget'), prog(lt, 1.35, 0.65), 20, 0.97);
+
+    // GPU-only scaleX bar animation
+    const widths = [1.0, 0.64, 0.42, 0.26];
+    widths.forEach((w, i) => {
+      const bp = eoExpo(prog(lt, 1.75 + i * 0.14, 0.95));
+      document.querySelector(`#s4-b${i} .bar-fill`).style.transform = `scaleX(${(w * bp).toFixed(4)})`;
+    });
+
+    const tBarClick = dur * 0.56;
+    const tSave = dur * 0.78;
+    const clicked = lt >= tBarClick;
+    document.getElementById('s4-b0').classList.toggle('selected', clicked);
+    reveal(document.getElementById('s4-log'), prog(lt, tBarClick + 0.05, 0.45), 12);
+
+    const saveBtn = document.getElementById('s4-save-btn');
+    const saved = lt >= tSave;
+    saveBtn.classList.toggle('btn-emerald', saved);
+    saveBtn.classList.toggle('btn-primary', !saved);
+    saveBtn.textContent = saved ? 'Widget saved' : 'Save widget';
+
+    // Cursor moves from Delivered bar to Save button
+    const cur = document.getElementById('s4-cursor');
+    if (lt >= dur * 0.42) {
+      let cx = 1040, cy = 285;
+      if (lt < tBarClick + 0.35) {
+        const p = eioCubic(prog(lt, dur * 0.42, tBarClick - dur * 0.42));
+        cx = lerp(1280, 1020, p); cy = lerp(490, 290, p);
+      } else {
+        const p = eioCubic(prog(lt, tBarClick + 0.4, tSave - (tBarClick + 0.4)));
+        cx = lerp(1020, 1605, p); cy = lerp(290, 34, p);
+      }
+      cur.style.opacity = '1';
+      cur.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    } else {
+      cur.style.opacity = '0';
+    }
+  }
+
+  // ── Scene 5: 3D Shadow DOM + Page Builder Drag & Drop ─────────────────────
+  if (ops[4] > 0.002) {
+    const lt = t - S[4].start;
+    const dur = S[4].duration;
+    reveal(document.getElementById('s5-h2'), prog(lt, 0.05, 0.7), 20);
+    reveal(document.getElementById('s5-layers'), prog(lt, 0.45, 0.7), 16);
+    reveal(document.getElementById('s5-builder'), prog(lt, 0.2, 0.75), 24, 0.975);
+
+    const tDragStart = dur * 0.20;
+    const tDrop = dur * 0.46;
+    const tClick = dur * 0.74;
+
+    const ghost = document.getElementById('s5-drag-ghost');
+    const cur = document.getElementById('s5-cursor');
+
+    if (lt >= tDragStart && lt < tDrop) {
+      const p = eioCubic(prog(lt, tDragStart, tDrop - tDragStart));
+      const gx = lerp(28, 520, p);
+      const gy = lerp(310, 185, p);
+      ghost.style.opacity = '1';
+      ghost.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) scale(1.04)`;
+      cur.style.opacity = '1';
+      cur.style.transform = `translate3d(${(gx + 130).toFixed(1)}px, ${(gy + 22).toFixed(1)}px, 0)`;
+    } else if (lt >= tDrop) {
+      ghost.style.opacity = '0';
+      const mp = eioCubic(prog(lt, tDrop + 0.3, tClick - (tDrop + 0.3)));
+      cur.style.opacity = '1';
+      cur.style.transform = `translate3d(${lerp(650, 560, mp).toFixed(1)}px, ${lerp(207, 152, mp).toFixed(1)}px, 0)`;
+    } else {
+      ghost.style.opacity = '0';
+      cur.style.opacity = '0';
+    }
+
+    const dropped = lt >= tDrop;
+    document.getElementById('pb-dropped-widget').style.opacity = dropped ? eoCubic(prog(lt, tDrop, 0.35)).toFixed(3) : '0';
+    document.getElementById('pb-drop-hint').style.opacity = dropped ? '0' : '1';
+    const mw = [1.0, 0.64, 0.42, 0.26];
+    mw.forEach((w, i) => {
+      const p = dropped ? eoExpo(prog(lt, tDrop + 0.12 + i * 0.08, 0.7)) : 0;
+      document.querySelector(`#pb-m${i} .bar-fill`).style.transform = `scaleX(${(w * p).toFixed(4)})`;
+    });
+
+    const filt = lt >= tClick;
+    document.getElementById('pb-m0').classList.toggle('selected', filt);
+    document.getElementById('pb-tbl-filter').textContent = filt ? 'Filtered: Delivered (14)' : 'All records';
+    document.getElementById('tr-2').style.opacity = filt ? '0.25' : '1';
+  }
+
+  // ── Scene 6: Close ────────────────────────────────────────────────────────
+  if (ops[5] > 0.002) {
+    const lt = t - S[5].start;
+    reveal(document.getElementById('s6-wordmark'), prog(lt, 0.12, 0.8), 26);
+    reveal(document.getElementById('s6-tagline'), prog(lt, 0.45, 0.75), 18);
+    reveal(document.getElementById('s6-cmd'), prog(lt, 0.78, 0.75), 18, 0.96);
+    reveal(document.getElementById('s6-meta'), prog(lt, 1.15, 0.7), 12);
+  }
+};
+
+window.setTime(0);
+window.__SCENE_READY = true;
+</script>
+</body>
+</html>

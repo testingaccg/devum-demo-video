@@ -1,0 +1,166 @@
+{
+  "total_duration": 52.176,
+  "scenes": [
+    {
+      "id": "s1_slam",
+      "title": "01 / No More Waiting",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s1_slam.mp3",
+      "start": 0.0,
+      "vo_start": 0.45,
+      "vo_end": 7.626,
+      "vo_duration": 7.176,
+      "end": 7.976,
+      "duration": 7.976,
+      "captions": [
+        {
+          "start": 0.45,
+          "end": 3.464,
+          "text": "Forget wireframes. Forget waiting weeks for a custom UI."
+        },
+        {
+          "start": 3.464,
+          "end": 7.626,
+          "text": "Build a working custom control inside Devum \u2014 in 5 minutes."
+        }
+      ]
+    },
+    {
+      "id": "s2_artifact",
+      "title": "02 / Like Artifacts",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s2_artifact.mp3",
+      "start": 7.976,
+      "vo_start": 8.196,
+      "vo_end": 14.292,
+      "vo_duration": 6.096,
+      "end": 14.672,
+      "duration": 6.696,
+      "captions": [
+        {
+          "start": 8.196,
+          "end": 11.61,
+          "text": "Think of it like Claude Artifacts \u2014 except it's never trapped in a chat."
+        },
+        {
+          "start": 11.61,
+          "end": 14.292,
+          "text": "It connects directly to your real Devum app."
+        }
+      ]
+    },
+    {
+      "id": "s3_registry",
+      "title": "03 / Registry & Prompt",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s3_registry.mp3",
+      "start": 14.672,
+      "vo_start": 14.892,
+      "vo_end": 21.012,
+      "vo_duration": 6.12,
+      "end": 21.332,
+      "duration": 6.66,
+      "captions": [
+        {
+          "start": 14.892,
+          "end": 17.462,
+          "text": "Open the External Control Registry and click Add New."
+        },
+        {
+          "start": 17.462,
+          "end": 21.012,
+          "text": "Enter a name, describe what you want, and hit Copy Prompt."
+        }
+      ]
+    },
+    {
+      "id": "s4_llm",
+      "title": "04 / Any LLM You Want",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s4_llm.mp3",
+      "start": 21.332,
+      "vo_start": 21.552,
+      "vo_end": 30.192,
+      "vo_duration": 8.64,
+      "end": 30.542,
+      "duration": 9.21,
+      "captions": [
+        {
+          "start": 21.552,
+          "end": 24.835,
+          "text": "Paste it into ChatGPT, Claude, or Gemini \u2014 your call."
+        },
+        {
+          "start": 24.835,
+          "end": 27.773,
+          "text": "Instead of guessing, it asks a few smart questions."
+        },
+        {
+          "start": 27.773,
+          "end": 30.192,
+          "text": "Answer them, and boom \u2014 your widget script is ready."
+        }
+      ]
+    },
+    {
+      "id": "s5_playground",
+      "title": "05 / Instant Preview",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s5_playground.mp3",
+      "start": 30.542,
+      "vo_start": 30.762,
+      "vo_end": 37.938,
+      "vo_duration": 7.176,
+      "end": 38.298,
+      "duration": 7.756,
+      "captions": [
+        {
+          "start": 30.762,
+          "end": 34.924,
+          "text": "Paste it back and watch the live playground come alive \u2014 just like an artifact."
+        },
+        {
+          "start": 34.924,
+          "end": 37.938,
+          "text": "Click around, test it live, and hit Save."
+        }
+      ]
+    },
+    {
+      "id": "s6_drop",
+      "title": "06 / Drag & Drop Live",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s6_drop.mp3",
+      "start": 38.298,
+      "vo_start": 38.518,
+      "vo_end": 46.102,
+      "vo_duration": 7.584,
+      "end": 46.502,
+      "duration": 8.204,
+      "captions": [
+        {
+          "start": 38.518,
+          "end": 42.158,
+          "text": "Safely isolated in Shadow DOM, it's ready in Page Builder."
+        },
+        {
+          "start": 42.158,
+          "end": 46.102,
+          "text": "Drag it in, drop it live, and watch it react to real data."
+        }
+      ]
+    },
+    {
+      "id": "s7_punch",
+      "title": "07 / Ship It",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-hype\\audio\\s7_punch.mp3",
+      "start": 46.502,
+      "vo_start": 46.782,
+      "vo_end": 50.526,
+      "vo_duration": 3.744,
+      "end": 52.176,
+      "duration": 5.674,
+      "captions": [
+        {
+          "start": 46.782,
+          "end": 50.526,
+          "text": "Stop wireframing. Start shipping. Custom Widgets in Devum."
+        }
+      ]
+    }
+  ]
+}

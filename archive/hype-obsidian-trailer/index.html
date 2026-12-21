@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>Devum Custom Widgets — Hype Trailer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232563eb'/></svg>" />
+<style>
+  /* obsidian-trailer | zero violet/lavender | cobalt + emerald + crisp ink */
+  :root {
+    --bg: #05070b;
+    --bg-card: #0c111b;
+    --bg-elev: #111827;
+    --bg-code: #080b12;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --line: rgba(255, 255, 255, 0.10);
+    --line-hi: rgba(59, 130, 246, 0.42);
+    --cobalt: #2563eb;
+    --cobalt-hi: #3b82f6;
+    --cobalt-tint: rgba(37, 99, 235, 0.14);
+    --emerald: #10b981;
+    --emerald-hi: #34d399;
+    --emerald-tint: rgba(16, 185, 129, 0.12);
+    --emerald-line: rgba(16, 185, 129, 0.42);
+    --strike: #ef4444;
+    --amber: #f59e0b;
+    --sans: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--bg); color: var(--ink); font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(1100px 680px at 72% 26%, rgba(37, 99, 235, 0.18), transparent 62%),
+      radial-gradient(900px 620px at 18% 82%, rgba(16, 185, 129, 0.10), transparent 62%),
+      var(--bg);
+  }
+  #grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.032) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 80% 74% at 50% 50%, #000 22%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 74% at 50% 50%, #000 22%, transparent 82%);
+  }
+  #gl-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 2; }
+
+  #progress-track { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.07); z-index: 80; }
+  #progress-fill { height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, var(--cobalt-hi), var(--emerald-hi)); box-shadow: 0 0 18px rgba(59,130,246,0.75); }
+
+  #topbar {
+    position: absolute; top: 34px; left: 68px; right: 68px; height: 40px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 70; pointer-events: none;
+  }
+  .brand-lock { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand-cube { width: 28px; height: 28px; border-radius: 7px; background: var(--cobalt); display: grid; place-items: center; box-shadow: 0 0 22px rgba(37,99,235,0.55); }
+  .brand-div { width: 1px; height: 16px; background: rgba(255,255,255,0.18); }
+  .brand-sub { color: var(--muted); font-weight: 500; font-size: 15px; }
+  #chapter-label {
+    font-family: var(--mono); font-size: 12.5px; color: var(--emerald-hi);
+    padding: 7px 15px; border-radius: 999px;
+    background: rgba(12,17,27,0.78); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(12px);
+  }
+
+  #caption-wrap { position: absolute; bottom: 36px; left: 0; right: 0; display: flex; justify-content: center; z-index: 75; pointer-events: none; }
+  #caption-pill {
+    max-width: 1240px; padding: 13px 26px; border-radius: 12px;
+    background: rgba(8, 11, 18, 0.88); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--ink); font-size: 20px; font-weight: 550; text-align: center;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.48); opacity: 0;
+  }
+
+  .scene {
+    position: absolute; inset: 0; padding: 102px 72px 112px;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 20; opacity: 0; pointer-events: none;
+  }
+  .mono { font-family: var(--font-mono); }
+
+  /* Subtle beat pulse vignette */
+  #beat-flash {
+    position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: radial-gradient(circle at 50% 50%, rgba(37,99,235,0.16), transparent 65%);
+    opacity: 0;
+  }
+
+  /* ── Shared Dark App Shell (Clip-Ready Frames) ─────────────────────────── */
+  .shell {
+    width: 1700px; height: 800px; border-radius: 22px;
+    background: var(--bg-card); border: 1px solid var(--line);
+    box-shadow: 0 36px 96px rgba(0,0,0,0.62), 0 0 0 1px rgba(59,130,246,0.10);
+    overflow: hidden; display: flex; flex-direction: column; position: relative;
+  }
+  .shell-bar {
+    height: 62px; padding: 0 28px; background: #0f1523;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .crumb { display: flex; align-items: center; gap: 12px; font-size: 15.5px; color: var(--muted); }
+  .crumb strong { color: var(--ink); font-weight: 660; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 10px; font-size: 14.5px; font-weight: 650;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--ink);
+  }
+  .btn-cb { background: var(--cobalt); border-color: var(--cobalt); color: #fff; box-shadow: 0 0 28px rgba(37,99,235,0.45); }
+  .btn-em { background: var(--emerald); border-color: var(--emerald); color: #03150e; box-shadow: 0 0 28px rgba(16,185,129,0.45); }
+  .tag {
+    padding: 6px 13px; border-radius: 8px; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .tag.em { background: var(--emerald-tint); border-color: var(--emerald-line); color: var(--emerald-hi); }
+  .tag.cb { background: var(--cobalt-tint); border-color: var(--line-hi); color: #93c5fd; }
+
+  /* ── Scene 1: Hype Slam ("5 minutes. Zero wireframe.") ─────────────────── */
+  #s1 { justify-content: flex-start; padding-left: 112px; }
+  #s1-wrap { max-width: 900px; display: flex; flex-direction: column; gap: 22px; }
+  .strike-row { display: flex; gap: 24px; align-items: center; font-size: 32px; font-weight: 640; color: var(--dim); }
+  .strike-item { position: relative; display: inline-block; padding: 0 4px; }
+  .strike-line {
+    position: absolute; left: 0; right: 0; top: 52%; height: 4px;
+    background: var(--strike); transform-origin: left center; transform: scaleX(0);
+    box-shadow: 0 0 14px rgba(239,68,68,0.65);
+  }
+  #s1-h1 { font-size: 122px; font-weight: 820; line-height: 0.96; letter-spacing: -0.046em; }
+  #s1-sub { font-size: 30px; color: var(--muted); line-height: 1.38; max-width: 720px; }
+  #s1-pills { display: flex; gap: 12px; margin-top: 10px; }
+  .h-pill {
+    padding: 11px 20px; border-radius: 11px; font-size: 16px; font-weight: 650;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  }
+  .h-pill.em { background: var(--emerald-tint); border-color: var(--emerald-line); color: var(--emerald-hi); }
+
+  /* ── Scene 2: Like Claude Artifacts — Wired to Devum ───────────────────── */
+  #s2-wrap { width: 1580px; display: flex; flex-direction: column; align-items: center; gap: 46px; }
+  #s2-h2 { font-size: 74px; font-weight: 800; letter-spacing: -0.04em; text-align: center; line-height: 1.04; }
+  #s2-compare { width: 100%; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: stretch; gap: 16px; }
+  .cmp-card {
+    padding: 40px 42px; border-radius: 22px;
+    background: var(--bg-card); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .cmp-card.win {
+    background: linear-gradient(150deg, #0e172a, #0b191b);
+    border: 1.5px solid var(--emerald-line);
+    box-shadow: 0 28px 80px rgba(16,185,129,0.16);
+  }
+  .cmp-title { font-size: 32px; font-weight: 760; letter-spacing: -0.025em; }
+  .cmp-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 18px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    font-size: 19px; font-weight: 550; color: var(--muted);
+  }
+  .cmp-card.win .cmp-row { color: var(--ink); background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.22); }
+  .cmp-arrow { display: grid; place-items: center; color: var(--emerald-hi); font-size: 46px; font-weight: 700; }
+
+  /* ── Scene 3: Registry Add New -> Setup Form ───────────────────────────── */
+  .s3-stage { position: relative; width: 1700px; height: 800px; }
+  .s3-layer { position: absolute; inset: 0; }
+  .reg-body { flex: 1; padding: 36px 40px; display: flex; flex-direction: column; gap: 24px; }
+  .reg-head { display: flex; justify-content: space-between; align-items: flex-end; }
+  .reg-row {
+    display: grid; grid-template-columns: 1.5fr 2.2fr 150px 140px;
+    align-items: center; padding: 20px 26px; border-bottom: 1px solid var(--line); font-size: 16px;
+  }
+  .reg-row.head { background: rgba(255,255,255,0.03); font-size: 13.5px; color: var(--dim); padding: 14px 26px; }
+  .reg-tbl { flex: 1; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.02); overflow: hidden; }
+
+  .split { flex: 1; display: grid; grid-template-columns: 640px 1fr; overflow: hidden; }
+  .split-l { padding: 32px 34px; border-right: 1px solid var(--line); background: #0a0f18; display: flex; flex-direction: column; gap: 22px; }
+  .split-r { padding: 32px 36px; background: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px) 0 0/28px 28px, #070a10; display: flex; flex-direction: column; gap: 20px; position: relative; }
+  .f-lbl { font-size: 14px; font-weight: 640; color: var(--muted); }
+  .f-inp { padding: 15px 18px; border-radius: 12px; background: #0f1626; border: 1.5px solid var(--line); font-size: 19px; font-weight: 600; min-height: 58px; display: flex; align-items: center; }
+  .f-inp.hi { border-color: var(--cobalt-hi); box-shadow: 0 0 0 4px rgba(59,130,246,0.16); }
+  .f-area { padding: 16px 18px; border-radius: 12px; background: #0f1626; border: 1.5px solid var(--line); font-size: 17.5px; line-height: 1.5; min-height: 168px; color: var(--ink); }
+  .f-area.hi { border-color: var(--cobalt-hi); box-shadow: 0 0 0 4px rgba(59,130,246,0.16); }
+  .caret { display: inline-block; width: 2.5px; height: 1.08em; background: var(--cobalt-hi); vertical-align: -2px; margin-left: 3px; }
+  .empty-pg { flex: 1; border-radius: 18px; border: 2px dashed rgba(255,255,255,0.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+
+  /* ── Scene 4: Any LLM (ChatGPT / Claude / Gemini) ──────────────────────── */
+  .llm-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 11px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
+  .llm-tab { padding: 7px 16px; border-radius: 8px; font-size: 14px; font-weight: 650; color: var(--muted); }
+  .llm-tab.on { background: var(--cobalt); color: #fff; }
+  #s4-body { flex: 1; padding: 34px 72px; display: flex; flex-direction: column; gap: 22px; background: #090d16; }
+  .u-msg { align-self: flex-end; max-width: 780px; padding: 16px 22px; border-radius: 16px 16px 4px 16px; background: var(--cobalt); color: #fff; font-size: 17px; line-height: 1.45; box-shadow: 0 12px 30px rgba(37,99,235,0.3); }
+  .dec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .dec-card { padding: 22px; border-radius: 16px; background: #0f1625; border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+  .dec-card.on { border-color: var(--emerald); background: #0a1b18; box-shadow: 0 0 34px rgba(16,185,129,0.14); }
+  .dec-q { font-size: 19px; font-weight: 700; line-height: 1.3; }
+  .dec-opt { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); font-size: 15px; color: var(--muted); display: flex; justify-content: space-between; }
+  .dec-opt.on { background: var(--emerald); border-color: var(--emerald); color: #03150e; font-weight: 700; }
+  #s4-file {
+    margin-top: auto; padding: 22px 28px; border-radius: 16px;
+    background: var(--emerald-tint); border: 1.5px solid var(--emerald-line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* ── Scene 5: Instant Artifact-Like Playground ─────────────────────────── */
+  .code-ed { flex: 1; padding: 20px 22px; border-radius: 14px; background: var(--bg-code); border: 1px solid var(--line); font-family: var(--mono); font-size: 14.5px; line-height: 1.66; color: #dbeafe; overflow: hidden; }
+  .ck { color: #60a5fa; font-weight: 600; } .cs { color: #34d399; } .cc { color: #64748b; font-style: italic; }
+  .val-ok { padding: 13px 16px; border-radius: 12px; background: var(--emerald-tint); border: 1px solid var(--emerald-line); color: var(--emerald-hi); font-size: 14.5px; font-weight: 650; display: flex; justify-content: space-between; }
+  .wp-card { flex: 1; padding: 30px 32px; border-radius: 18px; background: #0d1422; border: 1.5px solid var(--line-hi); box-shadow: 0 22px 60px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 20px; }
+  .bar-row { display: grid; grid-template-columns: 126px 1fr 112px; gap: 18px; align-items: center; padding: 15px 18px; border-radius: 13px; background: rgba(255,255,255,0.03); border: 1.5px solid var(--line); }
+  .bar-row.on { background: rgba(16,185,129,0.12); border-color: var(--emerald); box-shadow: 0 0 28px rgba(16,185,129,0.16); }
+  .bar-track { height: 22px; border-radius: 7px; background: rgba(255,255,255,0.07); overflow: hidden; }
+  .bar-fill { height: 100%; width: 100%; border-radius: 7px; transform-origin: left center; transform: scaleX(0); }
+  .bar-val { font-family: var(--mono); font-size: 17.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .ev-log { margin-top: auto; padding: 14px 18px; border-radius: 12px; background: var(--emerald-tint); border: 1px solid var(--emerald-line); font-family: var(--mono); font-size: 14px; color: var(--emerald-hi); display: flex; justify-content: space-between; }
+
+  /* ── Scene 6: 3D Shadow DOM + Page Builder Drag & Drop ─────────────────── */
+  #s6-grid { width: 1740px; height: 780px; display: grid; grid-template-columns: 580px 1fr; gap: 36px; }
+  #s6-left { display: flex; flex-direction: column; justify-content: space-between; padding: 12px 0; }
+  .layer-pill { padding: 13px 18px; border-radius: 12px; background: rgba(12,17,27,0.88); border: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; backdrop-filter: blur(12px); }
+  .layer-pill span:last-child { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  #s6-pb { border-radius: 22px; background: var(--bg-card); border: 1px solid var(--line); box-shadow: 0 34px 90px rgba(0,0,0,0.6); display: grid; grid-template-columns: 268px 1fr; overflow: hidden; position: relative; }
+  .pb-tray { padding: 24px 20px; background: #0f1522; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+  .pb-item { padding: 13px 15px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); font-size: 14.5px; font-weight: 600; color: var(--muted); }
+  .pb-item.custom { border-color: var(--line-hi); background: var(--cobalt-tint); color: #93c5fd; }
+  .pb-canvas { padding: 26px 28px; background: #080b13; display: flex; flex-direction: column; gap: 18px; }
+  #pb-slot { height: 318px; border-radius: 16px; border: 2px dashed rgba(59,130,246,0.45); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #93c5fd; position: relative; overflow: hidden; }
+  #pb-wid { position: absolute; inset: 0; background: #0e1525; border: 1.5px solid var(--line-hi); border-radius: 14px; padding: 22px 26px; display: flex; flex-direction: column; gap: 13px; opacity: 0; }
+  .mbar { display: grid; grid-template-columns: 108px 1fr 94px; gap: 14px; align-items: center; padding: 9px 14px; border-radius: 10px; background: rgba(255,255,255,0.035); border: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+  .mbar.on { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+  .pb-tbl { flex: 1; border-radius: 16px; background: #0d1320; border: 1px solid var(--line); padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .trow { display: grid; grid-template-columns: 120px 1fr 130px 110px; padding: 11px 14px; border-radius: 9px; font-size: 14.5px; background: rgba(255,255,255,0.035); align-items: center; }
+  .trow.h { background: transparent; color: var(--dim); font-weight: 600; padding: 4px 14px; }
+
+  /* ── Scene 7: Closing Punch ────────────────────────────────────────────── */
+  #s7 { justify-content: flex-start; padding-left: 120px; }
+  #s7-wrap { max-width: 840px; display: flex; flex-direction: column; gap: 26px; }
+  #s7-h1 { font-size: 104px; font-weight: 840; line-height: 0.98; letter-spacing: -0.048em; }
+  #s7-h1 span { color: var(--emerald-hi); }
+  #s7-sub { font-size: 32px; color: var(--muted); font-weight: 500; }
+
+  .cursor { position: absolute; width: 28px; height: 28px; z-index: 60; pointer-events: none; opacity: 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.7)); }
+  #drag-ghost { position: absolute; z-index: 55; padding: 12px 18px; border-radius: 11px; background: var(--cobalt); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 18px 40px rgba(37,99,235,0.55); opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="beat-flash"></div>
+  <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="topbar">
+    <div class="brand-lock">
+      <div class="brand-cube">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      </div>
+      <span>Devum</span><span class="brand-div"></span><span class="brand-sub">Custom Widgets</span>
+    </div>
+    <div id="chapter-label">01 / No More Waiting</div>
+  </div>
+
+  <!-- SCENE 1: 5 MINUTES. ZERO WIREFRAME. -->
+  <section id="s1" class="scene">
+    <div id="s1-wrap">
+      <div class="strike-row">
+        <span class="strike-item">Wireframes<i class="strike-line" id="st-1"></i></span>
+        <span class="strike-item">Weeks of waiting<i class="strike-line" id="st-2"></i></span>
+      </div>
+      <h1 id="s1-h1">5 minutes.<br>Live in Devum.</h1>
+      <p id="s1-sub">Build a working custom control with any LLM you choose — no wireframe needed first.</p>
+      <div id="s1-pills">
+        <span class="h-pill em">Like Claude Artifacts</span>
+        <span class="h-pill">Any LLM</span>
+        <span class="h-pill">Drag &amp; Drop Live</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: LIKE CLAUDE ARTIFACTS — WIRED TO DEVUM -->
+  <section id="s2" class="scene">
+    <div id="s2-wrap">
+      <h2 id="s2-h2">Like Claude Artifacts.<br>Built for your real app.</h2>
+      <div id="s2-compare">
+        <div class="cmp-card" id="cmp-l">
+          <div class="cmp-title" style="color:var(--muted);">Chat Artifacts</div>
+          <div class="cmp-row">Stuck inside a chat window</div>
+          <div class="cmp-row">Runs only on mock data</div>
+          <div class="cmp-row">Rebuilt from scratch for production</div>
+        </div>
+        <div class="cmp-arrow" id="cmp-arr">→</div>
+        <div class="cmp-card win" id="cmp-r">
+          <div class="cmp-title" style="color:var(--emerald-hi);">Devum Custom Widgets</div>
+          <div class="cmp-row">Live preview right inside Devum</div>
+          <div class="cmp-row">Connected to real data &amp; events</div>
+          <div class="cmp-row">Save once — drag &amp; drop anywhere</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: REGISTRY LISTING -> ADD NEW -> SETUP & COPY PROMPT -->
+  <section id="s3" class="scene">
+    <div class="s3-stage">
+      <!-- Part A: Listing Page (CLIP SLOT: replace with real Registry screen recording later) -->
+      <div class="shell s3-layer" id="s3-list">
+        <div class="shell-bar">
+          <div class="crumb"><span>App Studio</span><span>/</span><strong>External Control Registry</strong></div>
+          <span class="tag">3 widgets</span>
+        </div>
+        <div class="reg-body">
+          <div class="reg-head">
+            <div><div style="font-size:32px;font-weight:760;">External Control Registry</div><div style="color:var(--muted);margin-top:6px;">All your custom widgets in one place.</div></div>
+            <div class="btn btn-cb" id="s3-add-btn" style="padding:13px 26px;font-size:16px;">+ Add New</div>
+          </div>
+          <div class="reg-tbl">
+            <div class="reg-row head"><span>Widget</span><span>Purpose</span><span>Mode</span><span>Status</span></div>
+            <div class="reg-row"><strong style="font-size:17px;">Shift Summary</strong><span style="color:var(--muted);">Daily plant output KPIs</span><span class="tag cb" style="justify-self:start;">Single</span><span class="tag em" style="justify-self:start;">Published</span></div>
+            <div class="reg-row"><strong style="font-size:17px;">Asset Timeline</strong><span style="color:var(--muted);">Maintenance event strip</span><span class="tag cb" style="justify-self:start;">List</span><span class="tag em" style="justify-self:start;">Published</span></div>
+            <div class="reg-row"><strong style="font-size:17px;">Approval Queue</strong><span style="color:var(--muted);">Fast approve / reject list</span><span class="tag cb" style="justify-self:start;">List</span><span class="tag" style="justify-self:start;">Draft</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Setup Form (CLIP SLOT: replace with real Widget Builder screen recording later) -->
+      <div class="shell s3-layer" id="s3-form" style="opacity:0;">
+        <div class="shell-bar">
+          <div class="crumb"><span>External Control Registry</span><span>/</span><strong>Widget Builder</strong></div>
+          <span class="btn">Save</span>
+        </div>
+        <div class="split">
+          <div class="split-l">
+            <div style="display:flex;flex-direction:column;gap:8px;"><div class="f-lbl">Name</div><div class="f-inp hi" id="s3-name"></div></div>
+            <div style="display:flex;flex-direction:column;gap:8px;"><div class="f-lbl">Requirements</div><div class="f-area" id="s3-req"></div></div>
+            <div style="padding:20px;border-radius:14px;background:rgba(255,255,255,0.035);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px;">
+              <div style="font-size:14.5px;color:var(--muted);">Ready-made prompt with Devum rules attached.</div>
+              <div style="display:flex;"><div class="btn btn-cb" id="s3-copy-btn"><span id="s3-copy-txt">Copy Prompt</span></div></div>
+            </div>
+          </div>
+          <div class="split-r">
+            <div style="display:flex;justify-content:space-between;"><span style="font-size:18px;font-weight:700;">Playground / Preview</span><span class="tag">Waiting for script</span></div>
+            <div class="empty-pg"><div style="font-size:22px;font-weight:700;">Instant Artifact Preview</div><div style="color:var(--muted);max-width:420px;">Paste the generated script to see and interact with it immediately.</div></div>
+          </div>
+        </div>
+      </div>
+      <svg class="cursor" id="s3-cur" viewBox="0 0 24 24" fill="#fff" stroke="#05070b" stroke-width="1.5"><path d="M4 3l16 8-7 2-3 7L4 3z"></path></svg>
+    </div>
+  </section>
+
+  <!-- SCENE 4: ANY LLM -> 3 SMART DECISIONS -->
+  <section id="s4" class="scene">
+    <div class="shell" id="s4-shell" style="width:1580px;height:790px;">
+      <div class="shell-bar">
+        <div class="crumb"><strong>Any Web LLM</strong><span>No lock-in — use the model you already love</span></div>
+        <div class="llm-tabs">
+          <div class="llm-tab on" id="lt-0">ChatGPT</div>
+          <div class="llm-tab" id="lt-1">Claude</div>
+          <div class="llm-tab" id="lt-2">Gemini</div>
+        </div>
+      </div>
+      <div id="s4-body">
+        <div class="u-msg" id="s4-u">Build <strong>Orders by Status</strong> — interactive order bars that filter the table on click.</div>
+        <div style="font-size:16px;color:var(--muted);font-weight:600;" id="s4-ah">Before coding, confirm 3 quick decisions:</div>
+        <div class="dec-grid">
+          <div class="dec-card" id="dc-0"><div class="mono" style="font-size:13px;color:var(--cobalt-hi);">01</div><div class="dec-q">Group bars by field?</div><div class="dec-opt on" id="do-0"><span>status</span><span>✓</span></div><div class="dec-opt"><span>region</span></div></div>
+          <div class="dec-card" id="dc-1"><div class="mono" style="font-size:13px;color:var(--cobalt-hi);">02</div><div class="dec-q">On bar click?</div><div class="dec-opt on" id="do-1"><span>Filter orders table</span><span>✓</span></div><div class="dec-opt"><span>Open drawer</span></div></div>
+          <div class="dec-card" id="dc-2"><div class="mono" style="font-size:13px;color:var(--cobalt-hi);">03</div><div class="dec-q">Currency format?</div><div class="dec-opt on" id="do-2"><span>Yes, USD ($)</span><span>✓</span></div><div class="dec-opt"><span>Plain numbers</span></div></div>
+        </div>
+        <div id="s4-file">
+          <div><div class="mono" style="font-size:22px;font-weight:700;">orders-by-status.js</div><div style="color:var(--muted);font-size:14.5px;margin-top:3px;">Self-contained script ready to paste into Devum</div></div>
+          <div style="display:flex;gap:10px;"><span class="tag">Shadow DOM</span><span class="tag em">Ready to paste</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: INSTANT LIVE PLAYGROUND (LIKE AN ARTIFACT) -->
+  <section id="s5" class="scene">
+    <!-- CLIP SLOT: replace with real Widget Builder Live Playground recording later -->
+    <div class="shell" id="s5-shell">
+      <div class="shell-bar">
+        <div class="crumb"><span>External Control Registry</span><span>/</span><strong>Orders by Status</strong></div>
+        <div class="btn btn-cb" id="s5-save">Save</div>
+      </div>
+      <div class="split">
+        <div class="split-l">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span class="f-lbl">Pasted Script (orders-by-status.js)</span><span class="tag">JS</span></div>
+          <div class="code-ed" id="s5-code"></div>
+          <div class="val-ok" id="s5-val"><span>Validated — ready to save</span><span class="mono">0 errors</span></div>
+        </div>
+        <div class="split-r">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:18px;font-weight:700;">Live Playground</span><span class="tag em">Interactive Artifact</span></div>
+          <div class="wp-card" id="s5-wp">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div><div style="font-size:28px;font-weight:760;">Orders by Status</div><div class="mono" style="font-size:14px;color:var(--muted);margin-top:4px;">Click any bar to test live</div></div>
+              <span class="tag cb mono">#shadow-root</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:15px;">
+              <div class="bar-row" id="b0"><span style="font-size:17px;font-weight:650;">Delivered</span><div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div><span class="bar-val">$74,900</span></div>
+              <div class="bar-row" id="b1"><span style="font-size:17px;font-weight:650;">Approved</span><div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#2563eb,#60a5fa);"></div></div><span class="bar-val">$48,200</span></div>
+              <div class="bar-row" id="b2"><span style="font-size:17px;font-weight:650;">In Transit</span><div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#0284c7,#38bdf8);"></div></div><span class="bar-val">$31,650</span></div>
+              <div class="bar-row" id="b3"><span style="font-size:17px;font-weight:650;">Pending</span><div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#d97706,#fbbf24);"></div></div><span class="bar-val">$19,400</span></div>
+            </div>
+            <div class="ev-log" id="s5-log"><span>Live click: <strong>Delivered</strong> (14 orders)</span><span>48 total</span></div>
+          </div>
+        </div>
+      </div>
+      <svg class="cursor" id="s5-cur" viewBox="0 0 24 24" fill="#fff" stroke="#05070b" stroke-width="1.5"><path d="M4 3l16 8-7 2-3 7L4 3z"></path></svg>
+    </div>
+  </section>
+
+  <!-- SCENE 6: 3D SHADOW DOM + PAGE BUILDER DRAG & DROP -->
+  <section id="s6" class="scene">
+    <div id="s6-grid">
+      <div id="s6-left">
+        <div>
+          <h2 style="font-size:48px;font-weight:800;letter-spacing:-0.035em;line-height:1.05;" id="s6-h2">Shadow DOM safe.<br>Drag &amp; drop live.</h2>
+          <p style="font-size:19px;color:var(--muted);margin-top:16px;line-height:1.45;">Zero CSS leaks. Wired straight to real Devum data and events.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;" id="s6-layers">
+          <div class="layer-pill"><span style="color:#60a5fa;">03  Widget UI</span><span>Shadow DOM</span></div>
+          <div class="layer-pill"><span>02  Style Boundary</span><span>Isolated CSS</span></div>
+          <div class="layer-pill"><span style="color:var(--emerald-hi);">01  Live Data</span><span>Real events</span></div>
+        </div>
+      </div>
+
+      <!-- CLIP SLOT: replace with real Page Builder drag & drop recording later -->
+      <div id="s6-pb">
+        <div class="pb-tray">
+          <div class="f-lbl">Page Builder</div>
+          <div class="pb-item">Data Table</div>
+          <div class="pb-item">Metric Card</div>
+          <div class="pb-item">Record Form</div>
+          <div style="height:1px;background:var(--line);margin:6px 0;"></div>
+          <div class="f-lbl">Custom Widgets</div>
+          <div class="pb-item custom">Orders by Status</div>
+        </div>
+        <div class="pb-canvas">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:17px;font-weight:700;">Orders Dashboard</span><span class="tag em">Runtime live</span></div>
+          <div id="pb-slot">
+            <span id="pb-hint">Drop saved custom widget here</span>
+            <div id="pb-wid">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:20px;">Orders by Status</strong><span class="tag cb mono" style="font-size:11.5px;">#shadow-root</span></div>
+              <div class="mbar" id="m0"><span>Delivered</span><div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div><span class="mono" style="text-align:right;">$74,900</span></div>
+              <div class="mbar" id="m1"><span>Approved</span><div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:linear-gradient(90deg,#2563eb,#60a5fa);"></div></div><span class="mono" style="text-align:right;">$48,200</span></div>
+              <div class="mbar" id="m2"><span>In Transit</span><div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:linear-gradient(90deg,#0284c7,#38bdf8);"></div></div><span class="mono" style="text-align:right;">$31,650</span></div>
+              <div class="mbar" id="m3"><span>Pending</span><div class="bar-track" style="height:15px;"><div class="bar-fill" style="background:linear-gradient(90deg,#d97706,#fbbf24);"></div></div><span class="mono" style="text-align:right;">$19,400</span></div>
+            </div>
+          </div>
+          <div class="pb-tbl">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:16px;">Orders</strong><span class="mono" style="font-size:12.5px;color:var(--emerald-hi);" id="pb-filt">All records</span></div>
+            <div class="trow h"><span>Order</span><span>Customer</span><span>Status</span><span style="text-align:right;">Amount</span></div>
+            <div class="trow"><span class="mono" style="font-weight:700;">ORD-4821</span><span>North Plant</span><span class="tag em" style="justify-self:start;padding:3px 9px;">Delivered</span><span class="mono" style="text-align:right;">$18,400</span></div>
+            <div class="trow" id="tr2"><span class="mono" style="font-weight:700;">ORD-4819</span><span>Metro Hub</span><span class="tag cb" style="justify-self:start;padding:3px 9px;">Approved</span><span class="mono" style="text-align:right;">$21,500</span></div>
+            <div class="trow"><span class="mono" style="font-weight:700;">ORD-4814</span><span>Port Yard</span><span class="tag em" style="justify-self:start;padding:3px 9px;">Delivered</span><span class="mono" style="text-align:right;">$19,800</span></div>
+          </div>
+        </div>
+        <div id="drag-ghost">Orders by Status</div>
+        <svg class="cursor" id="s6-cur" viewBox="0 0 24 24" fill="#fff" stroke="#05070b" stroke-width="1.5"><path d="M4 3l16 8-7 2-3 7L4 3z"></path></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 7: CLOSING PUNCH -->
+  <section id="s7" class="scene">
+    <div id="s7-wrap">
+      <h1 id="s7-h1">Stop wireframing.<br><span>Start shipping.</span></h1>
+      <div id="s7-sub">Custom Widgets in Devum.</div>
+      <div style="display:flex;gap:12px;margin-top:8px;" id="s7-pills">
+        <span class="h-pill em">5 Minutes</span>
+        <span class="h-pill">Any LLM</span>
+        <span class="h-pill">Zero Wireframe</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="caption-wrap"><div id="caption-pill"></div></div>
+</div>
+
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+
+window.TIMELINE = window.TIMELINE || { total_duration: 58, scenes: [
+  {id:'s1_slam',title:'01 / No More Waiting',start:0,end:8,captions:[]},
+  {id:'s2_artifact',title:'02 / Like Artifacts',start:8,end:15,captions:[]},
+  {id:'s3_registry',title:'03 / Registry & Prompt',start:15,end:23,captions:[]},
+  {id:'s4_llm',title:'04 / Any LLM You Want',start:23,end:32,captions:[]},
+  {id:'s5_playground',title:'05 / Instant Preview',start:32,end:41,captions:[]},
+  {id:'s6_drop',title:'06 / Drag & Drop Live',start:41,end:51,captions:[]},
+  {id:'s7_punch',title:'07 / Ship It',start:51,end:58,captions:[]},
+]};
+
+document.getElementById('s5-code').innerHTML = `<pre style="margin:0;font-family:inherit;white-space:pre-wrap;">` + [
+  `<span class="ck">const</span> manifest = {`,
+  `  recordMode: <span class="cs">'list'</span>,`,
+  `  fields: [{ name: <span class="cs">'groupField'</span>, defaultField: <span class="cs">'status'</span> }],`,
+  `  eventsRaised: [<span class="cs">'group_selected'</span>],`,
+  `};`,
+  ``,
+  `<span class="ck">class</span> OrdersByStatus <span class="ck">extends</span> HTMLElement {`,
+  `  root = <span class="ck">this</span>.attachShadow({ mode: <span class="cs">'open'</span> });`,
+  `  setExternalControlApi(api) {`,
+  `    api.on(<span class="cs">'data'</span>, d =&gt; <span class="ck">this</span>.render(d.records));`,
+  `  }`,
+  `}`,
+  `defineExternalControl(OrdersByStatus, { manifest });`,
+  `<span class="cc">// Live artifact inside Devum</span>`,
+].join('\n') + `</pre>`;
+
+// ── Three.js Dark Keynote 3D Scene ──────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl-canvas'), antialias: true, alpha: true });
+renderer.setSize(1920, 1080, false);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+const scene3d = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1920 / 1080, 0.1, 100);
+camera.position.set(0, 1.5, 11.2);
+
+scene3d.add(new THREE.HemisphereLight(0x93c5fd, 0x05070b, 0.9));
+const kLight = new THREE.DirectionalLight(0xffffff, 2.0); kLight.position.set(6, 9, 8); scene3d.add(kLight);
+const rLight = new THREE.DirectionalLight(0x10b981, 1.4); rLight.position.set(-7, 2, 4); scene3d.add(rLight);
+
+const mDark = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.35, metalness: 0.65 });
+const mCobalt = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.18, metalness: 0.35, clearcoat: 0.9, emissive: 0x0a2566, emissiveIntensity: 0.55 });
+const mEmerald = new THREE.MeshPhysicalMaterial({ color: 0x10b981, roughness: 0.22, metalness: 0.3, clearcoat: 0.8, emissive: 0x043d2b, emissiveIntensity: 0.55 });
+const mGlass = new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, roughness: 0.12, transparent: true, opacity: 0.26 });
+const mWire = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45 });
+
+// Scene 1: Dark anodized + glowing cobalt hero grid
+const gGrid = new THREE.Group();
+const tGeo = new THREE.BoxGeometry(1.18, 0.24, 1.18);
+let gCenter = null;
+for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
+  const c = (x === 0 && z === 0);
+  const m = new THREE.Mesh(tGeo, c ? mCobalt : mDark);
+  m.position.set(x * 1.46, c ? 0.5 : 0, z * 1.46);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(tGeo), mWire));
+  if (c) { m.scale.set(1, 3.4, 1); gCenter = m; }
+  gGrid.add(m);
+}
+gGrid.position.set(3.25, 1.05, -0.9);
+gGrid.rotation.set(0.50, -0.62, 0);
+scene3d.add(gGrid);
+
+// Scene 6: Glowing exploded Shadow DOM stack
+const gStack = new THREE.Group();
+const pGeo = new THREE.BoxGeometry(3.2, 0.22, 2.2);
+const pBot = new THREE.Mesh(pGeo, mEmerald), pMid = new THREE.Mesh(pGeo, mGlass), pTop = new THREE.Mesh(pGeo, mCobalt);
+[pBot, pMid, pTop].forEach(m => { m.add(new THREE.LineSegments(new THREE.EdgesGeometry(pGeo), mWire)); gStack.add(m); });
+gStack.rotation.set(0.32, 0.52, 0);
+scene3d.add(gStack);
+
+// Scene 7: Rotating cobalt core inside glowing wireframe cage
+const gClose = new THREE.Group();
+const cMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 2.1), mCobalt);
+const cWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.8, 2.8, 2.8)), new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.7 }));
+gClose.add(cMesh, cWire);
+gClose.position.set(3.3, 1.05, -0.8);
+scene3d.add(gClose);
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, t0, d) => clamp((t - t0) / Math.max(0.0001, d));
+const eoExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const eoCubic = x => 1 - Math.pow(1 - x, 3);
+const eioCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const typeText = (s, p) => s.slice(0, Math.floor(s.length * clamp(p)));
+const sceneOp = (t, s, e, f = 0.30) => (t < s - 0.04 || t > e + 0.04) ? 0 : Math.min(eoCubic(clamp((t - s) / f)), eoCubic(clamp((e - t) / f)));
+function reveal(el, p, y = 26, sc = 1) {
+  const e = eoExpo(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translate3d(0, ${lerp(y, 0, e).toFixed(2)}px, 0) scale(${lerp(sc, 1, e).toFixed(4)})`;
+}
+
+window.setTime = function(t) {
+  const TL = window.TIMELINE, S = TL.scenes;
+  document.getElementById('progress-fill').style.transform = `scaleX(${clamp(t / TL.total_duration).toFixed(5)})`;
+
+  // Subtle 124 BPM pulse glow
+  const beatPhase = (t * (124 / 60)) % 1;
+  document.getElementById('beat-flash').style.opacity = (Math.pow(1 - beatPhase, 3) * (t >= S[1].start ? 0.55 : 0.22)).toFixed(3);
+
+  let active = 0;
+  for (let i = 0; i < S.length; i++) if (t >= S[i].start && t < S[i].end) active = i;
+  document.getElementById('chapter-label').textContent = S[active].title;
+
+  let capTxt = '', capA = 0;
+  for (const sc of S) for (const c of sc.captions) {
+    if (t >= c.start - 0.08 && t <= c.end + 0.14) {
+      capTxt = c.text;
+      capA = Math.min(clamp((t - (c.start - 0.06)) / 0.16), clamp(((c.end + 0.12) - t) / 0.16));
+    }
+  }
+  const cp = document.getElementById('caption-pill');
+  cp.textContent = capTxt; cp.style.opacity = capA.toFixed(3);
+  cp.style.transform = `translateY(${lerp(8, 0, eoCubic(capA)).toFixed(1)}px)`;
+
+  const ids = ['s1','s2','s3','s4','s5','s6','s7'];
+  const ops = ids.map((id, i) => {
+    const el = document.getElementById(id);
+    const op = sceneOp(t, S[i].start, S[i].end, 0.28);
+    el.style.opacity = op.toFixed(4);
+    el.style.display = op > 0.002 ? 'flex' : 'none';
+    return op;
+  });
+
+  // 3D choreography
+  gGrid.visible = ops[0] > 0.01;
+  if (gGrid.visible) {
+    const lt = t - S[0].start;
+    gGrid.rotation.y = -0.62 + lt * 0.22;
+    gGrid.position.y = 1.05 + Math.sin(lt * 1.4) * 0.12;
+    gCenter.position.y = lerp(0.05, 0.92, eoExpo(prog(lt, 0.6, 1.1)));
+    gGrid.scale.setScalar(lerp(0.75, 0.88, eoExpo(prog(lt, 0, 0.8))));
+  }
+  gStack.visible = ops[5] > 0.01;
+  if (gStack.visible) {
+    const lt = t - S[5].start;
+    const ex = eoExpo(prog(lt, 0.15, 1.1));
+    pBot.position.y = lerp(-0.18, -0.82, ex);
+    pTop.position.y = lerp(0.18, 0.82, ex);
+    gStack.rotation.y = 0.45 + lt * 0.34;
+    gStack.position.set(-4.08, 1.18 + Math.sin(lt * 1.2) * 0.06, -1.3);
+    gStack.scale.setScalar(0.55);
+  }
+  gClose.visible = ops[6] > 0.01;
+  if (gClose.visible) {
+    const lt = t - S[6].start;
+    gClose.scale.setScalar(lerp(0.55, 0.80, eoExpo(prog(lt, 0.05, 0.75))));
+    cMesh.rotation.set(lt * 0.55 + 0.4, lt * 0.8 + 0.5, 0);
+    cWire.rotation.set(-lt * 0.3 + 0.2, lt * 0.42 + 0.3, 0);
+  }
+  renderer.render(scene3d, camera);
+
+  // S1: Slam
+  if (ops[0] > 0.002) {
+    const lt = t - S[0].start;
+    document.getElementById('st-1').style.transform = `scaleX(${eoExpo(prog(lt, 0.4, 0.45)).toFixed(3)})`;
+    document.getElementById('st-2').style.transform = `scaleX(${eoExpo(prog(lt, 1.0, 0.45)).toFixed(3)})`;
+    reveal(document.getElementById('s1-h1'), prog(lt, 1.45, 0.65), 40, 0.92);
+    reveal(document.getElementById('s1-sub'), prog(lt, 2.0, 0.6), 20);
+    reveal(document.getElementById('s1-pills'), prog(lt, 2.4, 0.55), 14);
+  }
+
+  // S2: Like Claude Artifacts
+  if (ops[1] > 0.002) {
+    const lt = t - S[1].start;
+    reveal(document.getElementById('s2-h2'), prog(lt, 0.05, 0.6), 28);
+    reveal(document.getElementById('cmp-l'), prog(lt, 0.5, 0.6), 22, 0.96);
+    reveal(document.getElementById('cmp-arr'), prog(lt, 1.1, 0.45), 0, 0.7);
+    reveal(document.getElementById('cmp-r'), prog(lt, 1.35, 0.65), 24, 0.95);
+  }
+
+  // S3: Registry Add New -> Builder Setup
+  if (ops[2] > 0.002) {
+    const lt = t - S[2].start, dur = S[2].duration;
+    const tSwitch = dur * 0.36;
+    const listOp = lt < tSwitch ? 1 : clamp(1 - (lt - tSwitch) / 0.25);
+    const formOp = lt < tSwitch ? 0 : clamp((lt - tSwitch) / 0.25);
+    document.getElementById('s3-list').style.opacity = listOp.toFixed(3);
+    document.getElementById('s3-form').style.opacity = formOp.toFixed(3);
+
+    const addClick = dur * 0.25;
+    document.getElementById('s3-add-btn').classList.toggle('btn-em', lt >= addClick);
+
+    const flt = Math.max(0, lt - tSwitch);
+    const pNm = prog(flt, 0.2, 0.75), pRq = prog(flt, 1.0, 1.4);
+    document.getElementById('s3-name').innerHTML = typeText('Orders by Status', pNm) + (pNm > 0 && pNm < 1 ? '<span class="caret"></span>' : '');
+    document.getElementById('s3-req').innerHTML = typeText('Show order totals grouped by status as interactive bars. Clicking a status filters the orders table.', pRq) + (pRq > 0 && pRq < 1 ? '<span class="caret"></span>' : '');
+    const cClick = dur * 0.78;
+    const copied = lt >= cClick;
+    document.getElementById('s3-copy-btn').classList.toggle('btn-em', copied);
+    document.getElementById('s3-copy-btn').classList.toggle('btn-cb', !copied);
+    document.getElementById('s3-copy-txt').textContent = copied ? 'Prompt copied!' : 'Copy Prompt';
+
+    const cur = document.getElementById('s3-cur');
+    cur.style.opacity = '1';
+    if (lt < tSwitch) {
+      const p = eioCubic(prog(lt, 0.1, addClick - 0.1));
+      cur.style.transform = `translate3d(${lerp(960, 1590, p).toFixed(1)}px, ${lerp(420, 134, p).toFixed(1)}px, 0)`;
+    } else {
+      const p = eioCubic(prog(lt, tSwitch + 1.2, cClick - tSwitch - 1.2));
+      cur.style.transform = `translate3d(${lerp(720, 140, p).toFixed(1)}px, ${lerp(480, 560, p).toFixed(1)}px, 0)`;
+    }
+  }
+
+  // S4: Any LLM Decisions
+  if (ops[3] > 0.002) {
+    const lt = t - S[3].start, dur = S[3].duration;
+    reveal(document.getElementById('s4-shell'), prog(lt, 0, 0.5), 20, 0.98);
+    reveal(document.getElementById('s4-u'), prog(lt, 0.2, 0.45), 14);
+    reveal(document.getElementById('s4-ah'), prog(lt, 0.7, 0.4), 10);
+    const tab = Math.floor(lt / 1.8) % 3;
+    [0,1,2].forEach(i => document.getElementById(`lt-${i}`).classList.toggle('on', i === tab));
+    [0.38, 0.52, 0.66].forEach((f, i) => {
+      const c = document.getElementById(`dc-${i}`);
+      reveal(c, prog(lt, 0.9 + i * 0.18, 0.45), 16);
+      const on = lt >= dur * f;
+      c.classList.toggle('on', on);
+      document.getElementById(`do-${i}`).classList.toggle('on', on);
+    });
+    reveal(document.getElementById('s4-file'), prog(lt, dur * 0.72, 0.55), 18, 0.96);
+  }
+
+  // S5: Instant Playground
+  if (ops[4] > 0.002) {
+    const lt = t - S[4].start, dur = S[4].duration;
+    reveal(document.getElementById('s5-shell'), prog(lt, 0, 0.5), 20, 0.98);
+    reveal(document.getElementById('s5-code'), prog(lt, 0.15, 0.45), 10);
+    reveal(document.getElementById('s5-val'), prog(lt, 0.7, 0.4), 10);
+    reveal(document.getElementById('s5-wp'), prog(lt, 0.9, 0.5), 18, 0.97);
+    [1.0, 0.64, 0.42, 0.26].forEach((w, i) => {
+      document.querySelector(`#b${i} .bar-fill`).style.transform = `scaleX(${(w * eoExpo(prog(lt, 1.2 + i * 0.1, 0.75))).toFixed(4)})`;
+    });
+    const tC = dur * 0.58, tS = dur * 0.80;
+    document.getElementById('b0').classList.toggle('on', lt >= tC);
+    reveal(document.getElementById('s5-log'), prog(lt, tC + 0.05, 0.4), 10);
+    const sb = document.getElementById('s5-save');
+    sb.classList.toggle('btn-em', lt >= tS);
+    sb.classList.toggle('btn-cb', lt < tS);
+    sb.textContent = lt >= tS ? 'Saved!' : 'Save';
+    const cur = document.getElementById('s5-cur');
+    cur.style.opacity = clamp(prog(lt, dur * 0.4, 0.2)).toFixed(3);
+    if (lt < tC + 0.3) {
+      const p = eioCubic(prog(lt, dur * 0.4, tC - dur * 0.4));
+      cur.style.transform = `translate3d(${lerp(1260, 1020, p).toFixed(1)}px, ${lerp(480, 275, p).toFixed(1)}px, 0)`;
+    } else {
+      const p = eioCubic(prog(lt, tC + 0.35, tS - tC - 0.35));
+      cur.style.transform = `translate3d(${lerp(1020, 1620, p).toFixed(1)}px, ${lerp(275, 32, p).toFixed(1)}px, 0)`;
+    }
+  }
+
+  // S6: 3D Shadow DOM + Drag & Drop
+  if (ops[5] > 0.002) {
+    const lt = t - S[5].start, dur = S[5].duration;
+    reveal(document.getElementById('s6-h2'), prog(lt, 0.05, 0.55), 18);
+    reveal(document.getElementById('s6-layers'), prog(lt, 0.35, 0.55), 14);
+    reveal(document.getElementById('s6-pb'), prog(lt, 0.15, 0.55), 20, 0.98);
+    const tD0 = dur * 0.18, tD1 = dur * 0.44, tCk = dur * 0.72;
+    const gh = document.getElementById('drag-ghost'), cur = document.getElementById('s6-cur');
+    if (lt >= tD0 && lt < tD1) {
+      const p = eioCubic(prog(lt, tD0, tD1 - tD0));
+      const gx = lerp(28, 520, p), gy = lerp(310, 185, p);
+      gh.style.opacity = '1'; gh.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0) scale(1.05)`;
+      cur.style.opacity = '1'; cur.style.transform = `translate3d(${(gx+130).toFixed(1)}px,${(gy+22).toFixed(1)}px,0)`;
+    } else if (lt >= tD1) {
+      gh.style.opacity = '0';
+      const p = eioCubic(prog(lt, tD1 + 0.25, tCk - tD1 - 0.25));
+      cur.style.opacity = '1'; cur.style.transform = `translate3d(${lerp(650,560,p).toFixed(1)}px,${lerp(207,152,p).toFixed(1)}px,0)`;
+    } else { gh.style.opacity = '0'; cur.style.opacity = '0'; }
+    const dr = lt >= tD1;
+    document.getElementById('pb-wid').style.opacity = dr ? eoCubic(prog(lt, tD1, 0.3)).toFixed(3) : '0';
+    document.getElementById('pb-hint').style.opacity = dr ? '0' : '1';
+    [1.0, 0.64, 0.42, 0.26].forEach((w, i) => {
+      document.querySelector(`#m${i} .bar-fill`).style.transform = `scaleX(${(w * (dr ? eoExpo(prog(lt, tD1 + 0.1 + i * 0.08, 0.65)) : 0)).toFixed(4)})`;
+    });
+    const fl = lt >= tCk;
+    document.getElementById('m0').classList.toggle('on', fl);
+    document.getElementById('pb-filt').textContent = fl ? 'Filtered: Delivered (14)' : 'All records';
+    document.getElementById('tr2').style.opacity = fl ? '0.24' : '1';
+  }
+
+  // S7: Closing Punch
+  if (ops[6] > 0.002) {
+    const lt = t - S[6].start;
+    reveal(document.getElementById('s7-h1'), prog(lt, 0.08, 0.6), 34, 0.94);
+    reveal(document.getElementById('s7-sub'), prog(lt, 0.45, 0.55), 18);
+    reveal(document.getElementById('s7-pills'), prog(lt, 0.8, 0.55), 14);
+  }
+};
+
+window.setTime(0);
+window.__SCENE_READY = true;
+</script>
+</body>
+</html>

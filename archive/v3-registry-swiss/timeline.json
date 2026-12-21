@@ -1,0 +1,171 @@
+{
+  "total_duration": 50.596,
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "title": "01 / Overview",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s1_hook.mp3",
+      "start": 0.0,
+      "vo_start": 0.4,
+      "vo_end": 7.288,
+      "vo_duration": 6.888,
+      "end": 7.688,
+      "duration": 7.688,
+      "captions": [
+        {
+          "start": 0.4,
+          "end": 3.5,
+          "text": "Need a custom UI inside Devum that doesn't exist yet?"
+        },
+        {
+          "start": 3.5,
+          "end": 7.288,
+          "text": "Now you can build it with any AI chat \u2014 and drop it straight onto your page."
+        }
+      ]
+    },
+    {
+      "id": "s2_listing",
+      "title": "02 / Control Registry",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s2_listing.mp3",
+      "start": 7.688,
+      "vo_start": 7.938,
+      "vo_end": 14.058,
+      "vo_duration": 6.12,
+      "end": 14.408,
+      "duration": 6.72,
+      "captions": [
+        {
+          "start": 7.938,
+          "end": 11.732,
+          "text": "Start on the External Control Registry page, where all your custom widgets live."
+        },
+        {
+          "start": 11.732,
+          "end": 14.058,
+          "text": "Click Add New to open the builder."
+        }
+      ]
+    },
+    {
+      "id": "s3_setup",
+      "title": "03 / Builder Setup",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s3_setup.mp3",
+      "start": 14.408,
+      "vo_start": 14.658,
+      "vo_end": 19.53,
+      "vo_duration": 4.872,
+      "end": 19.91,
+      "duration": 5.502,
+      "captions": [
+        {
+          "start": 14.658,
+          "end": 17.386,
+          "text": "On the left, enter a widget name and describe your requirements below it."
+        },
+        {
+          "start": 17.386,
+          "end": 19.53,
+          "text": "Then click Copy Prompt."
+        }
+      ]
+    },
+    {
+      "id": "s4_llm",
+      "title": "04 / AI Chat Decisions",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s4_llm.mp3",
+      "start": 19.91,
+      "vo_start": 20.16,
+      "vo_end": 28.968,
+      "vo_duration": 8.808,
+      "end": 29.348,
+      "duration": 9.438,
+      "captions": [
+        {
+          "start": 20.16,
+          "end": 23.331,
+          "text": "Paste that prompt into ChatGPT, Claude, or Gemini on the web."
+        },
+        {
+          "start": 23.331,
+          "end": 26.502,
+          "text": "The assistant asks a few quick questions \u2014 answer those decisions,"
+        },
+        {
+          "start": 26.502,
+          "end": 28.968,
+          "text": "and it generates your JavaScript file."
+        }
+      ]
+    },
+    {
+      "id": "s5_playground",
+      "title": "05 / Live Playground",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s5_playground.mp3",
+      "start": 29.348,
+      "vo_start": 29.598,
+      "vo_end": 36.798,
+      "vo_duration": 7.2,
+      "end": 37.178,
+      "duration": 7.83,
+      "captions": [
+        {
+          "start": 29.598,
+          "end": 32.046,
+          "text": "Paste the script back into the Widget Builder form."
+        },
+        {
+          "start": 32.046,
+          "end": 34.926,
+          "text": "On the right, the live playground renders your widget instantly."
+        },
+        {
+          "start": 34.926,
+          "end": 36.798,
+          "text": "Test it, and click Save."
+        }
+      ]
+    },
+    {
+      "id": "s6_page",
+      "title": "06 / Drag & Drop Live",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s6_page.mp3",
+      "start": 37.178,
+      "vo_start": 37.428,
+      "vo_end": 44.772,
+      "vo_duration": 7.344,
+      "end": 45.192,
+      "duration": 8.014,
+      "captions": [
+        {
+          "start": 37.428,
+          "end": 40.806,
+          "text": "Your saved widget is now isolated and ready in Page Builder."
+        },
+        {
+          "start": 40.806,
+          "end": 44.772,
+          "text": "Just drag and drop it onto your page \u2014 connected to live data and events."
+        }
+      ]
+    },
+    {
+      "id": "s7_close",
+      "title": "07 / Custom Widgets",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v3\\audio\\s7_close.mp3",
+      "start": 45.192,
+      "vo_start": 45.492,
+      "vo_end": 48.996,
+      "vo_duration": 3.504,
+      "end": 50.596,
+      "duration": 5.404,
+      "captions": [
+        {
+          "start": 45.492,
+          "end": 48.996,
+          "text": "Custom Widgets in Devum \u2014 describe it, generate it, drop it live."
+        }
+      ]
+    }
+  ]
+}

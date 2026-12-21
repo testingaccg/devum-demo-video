@@ -1,0 +1,153 @@
+{
+  "total_duration": 47.9,
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "title": "01 / Overview",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v2\\audio\\s1_hook.mp3",
+      "start": 0.0,
+      "vo_start": 0.45,
+      "vo_end": 5.898,
+      "vo_duration": 5.448,
+      "end": 6.348,
+      "duration": 6.348,
+      "captions": [
+        {
+          "start": 0.45,
+          "end": 2.847,
+          "text": "Need a widget Devum doesn't have yet?"
+        },
+        {
+          "start": 2.847,
+          "end": 5.898,
+          "text": "Now you can build it in any AI chat \u2014 and drop it straight into your app."
+        }
+      ]
+    },
+    {
+      "id": "s2_registry",
+      "title": "02 / Registry Setup",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v2\\audio\\s2_registry.mp3",
+      "start": 6.348,
+      "vo_start": 6.628,
+      "vo_end": 14.668,
+      "vo_duration": 8.04,
+      "end": 15.088,
+      "duration": 8.74,
+      "captions": [
+        {
+          "start": 6.628,
+          "end": 8.879,
+          "text": "Open the External Control Registry."
+        },
+        {
+          "start": 8.879,
+          "end": 12.417,
+          "text": "Enter a widget name, describe your requirements, and click Copy Prompt \u2014"
+        },
+        {
+          "start": 12.417,
+          "end": 14.668,
+          "text": "complete with Devum's contract rules."
+        }
+      ]
+    },
+    {
+      "id": "s3_llm",
+      "title": "03 / AI Decision Flow",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v2\\audio\\s3_llm.mp3",
+      "start": 15.088,
+      "vo_start": 15.368,
+      "vo_end": 25.304,
+      "vo_duration": 9.936,
+      "end": 25.724,
+      "duration": 10.636,
+      "captions": [
+        {
+          "start": 15.368,
+          "end": 18.349,
+          "text": "Paste it into ChatGPT, Claude, or Gemini on the web."
+        },
+        {
+          "start": 18.349,
+          "end": 21.826,
+          "text": "Instead of guessing, the model asks a few quick design decisions."
+        },
+        {
+          "start": 21.826,
+          "end": 25.304,
+          "text": "Answer them, and you get one self-contained JavaScript file."
+        }
+      ]
+    },
+    {
+      "id": "s4_playground",
+      "title": "04 / Live Playground",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v2\\audio\\s4_playground.mp3",
+      "start": 25.724,
+      "vo_start": 26.004,
+      "vo_end": 34.116,
+      "vo_duration": 8.112,
+      "end": 34.536,
+      "duration": 8.812,
+      "captions": [
+        {
+          "start": 26.004,
+          "end": 28.275,
+          "text": "Paste that script back into the Widget Builder."
+        },
+        {
+          "start": 28.275,
+          "end": 31.845,
+          "text": "Devum validates it and runs a live interactive playground on the right \u2014"
+        },
+        {
+          "start": 31.845,
+          "end": 34.116,
+          "text": "and lets you save it in one click."
+        }
+      ]
+    },
+    {
+      "id": "s5_page",
+      "title": "05 / Drag & Drop Live",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v2\\audio\\s5_page.mp3",
+      "start": 34.536,
+      "vo_start": 34.816,
+      "vo_end": 41.8,
+      "vo_duration": 6.984,
+      "end": 42.28,
+      "duration": 7.744,
+      "captions": [
+        {
+          "start": 34.816,
+          "end": 38.727,
+          "text": "Isolated inside Shadow DOM with typed access to your data,"
+        },
+        {
+          "start": 38.727,
+          "end": 41.8,
+          "text": "it lives right in Page Builder. Just drag, drop, and ship."
+        }
+      ]
+    },
+    {
+      "id": "s6_close",
+      "title": "06 / devum-widget",
+      "file": "C:\\Users\\akash\\.gemini\\antigravity\\brain\\ea0bb92a-a455-4fb7-af65-9b97d531439e\\scratch\\devum-demo-v2\\audio\\s6_close.mp3",
+      "start": 42.28,
+      "vo_start": 42.58,
+      "vo_end": 46.3,
+      "vo_duration": 3.72,
+      "end": 47.9,
+      "duration": 5.62,
+      "captions": [
+        {
+          "start": 42.58,
+          "end": 46.3,
+          "text": "Custom widgets in Devum \u2014 built by conversation, ready for production."
+        }
+      ]
+    }
+  ]
+}
